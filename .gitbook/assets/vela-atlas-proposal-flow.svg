@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="title desc">
+<title id="title">An Atlas incident change proposed by Vela</title>
+<desc id="desc">Vela stages a proposal that waits on the approvals engine. An operator reviews it on the Atlas Vela Proposals page or in the Approvals inbox. Approval runs the ordinary incident command as the approver at the expected revision and records an audit entry; rejection keeps the reason; an undecided proposal expires.</desc>
+<defs><marker id="end-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#161616"/></marker><marker id="start-ink" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#161616"/></marker><marker id="end-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f62fe"/></marker><marker id="start-accent" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#0f62fe"/></marker></defs>
+<rect width="960" height="430" fill="#ffffff"/>
+<text x="24" y="34" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#161616">An Atlas incident change proposed by Vela</text>
+<rect x="24" y="70" width="220" height="110" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+<text x="134.0" y="109.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#161616">Vela stages</text>
+<text x="134.0" y="130.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">a status, priority</text>
+<text x="134.0" y="151.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">or note change</text>
+<rect x="284" y="70" width="220" height="110" fill="#ffffff" stroke="#0f62fe" stroke-width="3"/>
+<text x="394.0" y="109.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#0f62fe">Pending</text>
+<text x="394.0" y="130.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">nothing changed yet</text>
+<text x="394.0" y="151.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">expires if undecided</text>
+<rect x="554" y="70" width="382" height="110" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+<text x="745.0" y="109.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#161616">Operator review</text>
+<text x="745.0" y="130.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">Atlas: Vela Proposals</text>
+<text x="745.0" y="151.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">or Approvals</text>
+<rect x="554" y="260" width="200" height="110" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+<text x="654.0" y="299.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#161616">Approve and apply</text>
+<text x="654.0" y="320.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">needs</text>
+<text x="654.0" y="341.0" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">incidents:update</text>
+<rect x="786" y="260" width="150" height="110" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+<text x="861.0" y="299.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#161616">Reject</text>
+<text x="861.0" y="320.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">reason kept</text>
+<text x="861.0" y="341.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">and audited</text>
+<rect x="304" y="260" width="200" height="110" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+<text x="404.0" y="299.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#161616">Incident command</text>
+<text x="404.0" y="320.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">runs as the approver</text>
+<text x="404.0" y="341.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">at the expected revision</text>
+<rect x="24" y="260" width="230" height="110" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+<text x="139.0" y="309.5" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#161616">Audit record</text>
+<text x="139.0" y="330.5" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">on the incident</text>
+<polyline points="244,125 284,125" fill="none" stroke="#161616" stroke-width="2" marker-end="url(#end-ink)"/>
+<polyline points="504,125 554,125" fill="none" stroke="#161616" stroke-width="2" marker-end="url(#end-ink)"/>
+<polyline points="654,180 654,260" fill="none" stroke="#161616" stroke-width="2" marker-end="url(#end-ink)"/>
+<polyline points="861,180 861,260" fill="none" stroke="#161616" stroke-width="2" marker-end="url(#end-ink)"/>
+<polyline points="554,315 504,315" fill="none" stroke="#0f62fe" stroke-width="2" marker-end="url(#end-accent)"/>
+<polyline points="304,315 254,315" fill="none" stroke="#161616" stroke-width="2" marker-end="url(#end-ink)"/>
+</svg>

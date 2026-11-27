@@ -1,0 +1,44 @@
+# Screenshots for the Vela space. The screenshot pass captures each file, and its -dark variant,
+# from the seeded stack on the Control Plane origin. Every file below is referenced by a page.
+- file: vela-ask-vela-home.png            # also captures vela-ask-vela-home-dark.png
+  route: /console/ask-vela
+  wait_for: "text=What would you like to understand?"
+  steps: []
+  alt: "The Ask Vela page with the heading What would you like to understand, three starter questions and the Ask Vela prompt"
+  caption: "The Ask Vela page before the first question."
+
+- file: vela-run-history.png              # also captures vela-run-history-dark.png
+  route: /console/ask-vela
+  wait_for: "role=button[name='Run history']"
+  steps:
+    - click: "role=button[name='Run history']"
+  alt: "The Your Vela runs sheet with the search field, the run order selector and the table of runs"
+  caption: "Your own runs in the current realm, newest first."
+
+- file: vela-assignments.png              # also captures vela-assignments-dark.png
+  route: /console/infrastructure/llm-pools?tab=consumers
+  wait_for: "text=The pool and role each assistant uses in this realm."
+  steps: []
+  alt: "The Assignments tab of Smart LLM Pools with the Consumer, Status, Pool and Role columns, showing the Vela row and the Query and alert assistants row"
+  caption: "Each consumer has its own assignment. Vela's row sets the pool for Vela only."
+
+- file: vela-atlas-proposals.png          # also captures vela-atlas-proposals-dark.png
+  route: /console/atlas/vela-proposals
+  wait_for: "text=Atlas health as Vela reads it"
+  steps: []
+  alt: "The Atlas Vela Proposals page with the Atlas health as Vela reads it panel showing the Sources, Indexers and Detection coverage sections above the Staged proposals table"
+  caption: "The health panel shows the same result Vela receives for you."
+
+- file: vela-audit.png                    # also captures vela-audit-dark.png
+  route: /console/management/system/vela-audit
+  wait_for: "role=columnheader[name='Asked by']"
+  steps: []
+  alt: "The Vela Audit page with the Change Vela limits link, the Search questions field, the Asked by filter, the run order selector and the table of runs with Asked, Asked by, Question, Outcome, Tool calls, Tokens and Model columns"
+  caption: "Every Vela run in the current realm, newest first."
+
+- file: vela-scoped-settings.png          # also captures vela-scoped-settings-dark.png
+  route: /console/management/system/scoped-settings?setting=vela.asks_per_person_per_minute
+  wait_for: "role=dialog[name='Set scoped value']"
+  steps: []
+  alt: "The Set scoped value sheet on Scoped Settings with Vela asks per person per minute chosen, its description, the Scope selector, Review target, New value and Reason"
+  caption: "Change Vela limits opens Set scoped value with the per-person limit chosen."

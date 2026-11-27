@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+<title id="title">One Vela run</title>
+<desc id="desc">The question, the page it was asked from, the earlier turns and the offered tools go to the model. Each reply is either an answer object, which ends the run, or a tool call, which is schema-checked, run as the asker, and returned to the model for the next turn. Budgets bound every run.</desc>
+<defs><marker id="end-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#161616"/></marker><marker id="start-ink" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#161616"/></marker><marker id="end-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f62fe"/></marker><marker id="start-accent" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#0f62fe"/></marker></defs>
+<rect width="960" height="560" fill="#ffffff"/>
+<text x="24" y="34" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#161616">One Vela run: the loop between the model and the tools</text>
+<rect x="24" y="70" width="200" height="100" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+<text x="124.0" y="104.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#161616">Your question</text>
+<text x="124.0" y="125.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">page, earlier turns</text>
+<text x="124.0" y="146.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">and allowed tools</text>
+<rect x="264" y="70" width="200" height="100" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+<text x="364.0" y="114.5" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#161616">Model turn</text>
+<text x="364.0" y="135.5" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">one JSON reply</text>
+<rect x="504" y="70" width="200" height="100" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+<text x="604.0" y="114.5" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#161616">Answer object</text>
+<text x="604.0" y="135.5" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">or tool call</text>
+<rect x="764" y="70" width="172" height="100" fill="#ffffff" stroke="#0f62fe" stroke-width="3"/>
+<text x="850.0" y="104.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#0f62fe">Answer</text>
+<text x="850.0" y="125.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">with citations</text>
+<text x="850.0" y="146.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">and proposals</text>
+<polyline points="224,120 264,120" fill="none" stroke="#161616" stroke-width="2" marker-end="url(#end-ink)"/>
+<polyline points="464,120 504,120" fill="none" stroke="#161616" stroke-width="2" marker-end="url(#end-ink)"/>
+<polyline points="704,120 764,120" fill="none" stroke="#0f62fe" stroke-width="2" marker-end="url(#end-accent)"/>
+<text x="734" y="108" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#161616">answer</text>
+<rect x="504" y="250" width="200" height="110" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+<text x="604.0" y="289.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#161616">Tool call</text>
+<text x="604.0" y="310.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">arguments checked</text>
+<text x="604.0" y="331.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">against its schema</text>
+<rect x="264" y="250" width="200" height="110" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+<text x="364.0" y="289.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#161616">Tool runs</text>
+<text x="364.0" y="310.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">as you, in your</text>
+<text x="364.0" y="331.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">realm</text>
+<rect x="24" y="250" width="200" height="110" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+<text x="124.0" y="289.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#161616">Result</text>
+<text x="124.0" y="310.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">back to the model,</text>
+<text x="124.0" y="331.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">citations kept</text>
+<polyline points="604,170 604,250" fill="none" stroke="#161616" stroke-width="2" marker-end="url(#end-ink)"/>
+<text x="650" y="215" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#161616">tool call</text>
+<polyline points="504,305 464,305" fill="none" stroke="#161616" stroke-width="2" marker-end="url(#end-ink)"/>
+<polyline points="264,305 224,305" fill="none" stroke="#161616" stroke-width="2" marker-end="url(#end-ink)"/>
+<polyline points="124,250 124,210 364,210 364,170" fill="none" stroke="#161616" stroke-width="2" marker-end="url(#end-ink)"/>
+<text x="244" y="200" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#161616">next turn</text>
+<rect x="24" y="410" width="912" height="120" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+<text x="480.0" y="443.5" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#161616">Budgets for every run</text>
+<text x="480.0" y="464.5" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">6 model turns, 4 tool calls, 60,000 tokens in total, 4,096 tokens per reply</text>
+<text x="480.0" y="485.5" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">30 seconds per tool call, 180 seconds per run, 12,000 bytes of each tool result</text>
+<text x="480.0" y="506.5" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#161616">24 tools offered at most, 40 citations kept at most</text>
+</svg>
