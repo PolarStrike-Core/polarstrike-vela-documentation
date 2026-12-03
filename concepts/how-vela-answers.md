@@ -2,7 +2,7 @@
 description: "Understand the instructions Vela follows, which tools it may call, how it cites records and stages changes, and which budgets end a run."
 tags: [Vela, Concepts, Tools, Citations, Page context]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # How Vela answers
@@ -60,7 +60,7 @@ A citation points to the exact record a tool result rests on. Vela copies citati
 | Field | Meaning |
 | --- | --- |
 | `tool` | The tool whose result carried the citation |
-| `object_type` and `object_id` | The record, for example `incident` and its ID |
+| `object_type` and `object_id` | The record, for example `case` and its ID |
 | `revision` | The record revision the fact was read from |
 | `field` | The field the fact rests on |
 | `observed_at` | When the record was observed |

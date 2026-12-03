@@ -22,13 +22,6 @@
   alt: "The Assignments tab of Smart LLM Pools with the Consumer, Status, Pool and Role columns, showing the Vela row and the Query and alert assistants row"
   caption: "Each consumer has its own assignment. Vela's row sets the pool for Vela only."
 
-- file: vela-atlas-proposals.png          # also captures vela-atlas-proposals-dark.png
-  route: /console/atlas/vela-proposals
-  wait_for: "text=Atlas health as Vela reads it"
-  steps: []
-  alt: "The Atlas Vela Proposals page with the Atlas health as Vela reads it panel showing the Sources, Indexers and Detection coverage sections above the Staged proposals table"
-  caption: "The health panel shows the same result Vela receives for you."
-
 - file: vela-audit.png                    # also captures vela-audit-dark.png
   route: /console/management/system/vela-audit
   wait_for: "role=columnheader[name='Asked by']"

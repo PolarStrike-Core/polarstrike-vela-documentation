@@ -2,7 +2,7 @@
 description: "Decide who may ask Vela, who may manage its model pool and limits, and who may audit every run, and grant those permissions through roles."
 tags: [Vela, Administration, Permissions, Roles]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Give people access to Vela
@@ -28,7 +28,7 @@ Everyone can read their own runs without any of these permissions.
 
 In a licensed deployment, a person without `vela:use` sees the launcher and the top-bar **Ask Vela** button disabled, with the tooltip **Asking Vela requires the vela:use permission (Vela: use) in this realm. Ask an administrator to grant it.**
 
-`vela:use` lets a person ask, and nothing more. What Vela can read for them depends on their other permissions, for example `incidents:read` for Atlas incident summaries. See [Atlas tools for Vela](../atlas/vela-in-atlas.md).
+`vela:use` lets a person ask, and nothing more. What Vela can read for them depends on their other permissions, for example `cases:read` for Atlas case summaries. See [Atlas tools for Vela](../atlas/vela-in-atlas.md).
 
 ## Built-in roles
 

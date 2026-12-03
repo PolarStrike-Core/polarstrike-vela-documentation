@@ -2,7 +2,7 @@
 description: "Check the license, model pool, permission and realm that Vela needs before you ask your first question."
 tags: [Vela, Prerequisites, Licensing, Permissions]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Before you begin
@@ -48,10 +48,10 @@ Vela reads Atlas records only through the Atlas tools, and each tool needs its o
 
 | To | You need | Page |
 | --- | --- | --- |
-| Summarize an incident by its ID or its `INC-` number | `incidents:read` | [Summarize an Atlas incident](atlas/summarize-an-incident.md) |
+| Summarize a case by its ID or its `CASE-` number | `cases:read`, plus `alerts:read` for alert titles and severities | [Summarize an Atlas case](atlas/summarize-a-case.md) |
 | Summarize Atlas health | `vela:use`, plus `collector_sources:read`, `indexers:read` or `detection_rules:read` for each section | [Check Atlas health with Vela](atlas/check-atlas-health.md) |
-| Stage an incident change | `incidents:read` | [Ask Vela to propose an incident change](atlas/propose-an-incident-change.md) |
-| Approve a staged change, or reject another person's | `incidents:update` | [Approve or reject a Vela proposal](atlas/decide-a-proposal.md) |
+| Stage a case change | `cases:read` | [Ask Vela to propose a case change](atlas/propose-a-case-change.md) |
+| Approve a staged change, or reject another person's, in **Approvals** | `cases:update` | [Approve or reject a Vela proposal](atlas/decide-a-proposal.md) |
 
 The realm's Atlas **AI assistance** settings can switch each tool off. See [Control what Vela may do in Atlas](atlas/control-atlas-tools.md).
 

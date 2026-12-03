@@ -1,5 +1,5 @@
 ---
-description: "Change how many questions people may ask Vela per minute and at once, and how long Vela run records are kept, for one realm or every realm, on the Scoped Settings page or through the settings API."
+description: "Change Vela question limits and run-history retention for one tenant or the platform in Configuration, or through the settings API."
 tags: [Vela, Administration, Settings, Rate limits, Retention]
 publishedAt: "2026-11-20"
 updatedAt: "2026-11-20"
@@ -7,11 +7,11 @@ updatedAt: "2026-11-20"
 
 # Change Vela ask limits and run retention
 
-Four settings bound Vela in a realm: three admission limits and the run history retention. Each has a default that applies until you store an override for every realm (`global`) or for one realm (`realm`). You change them on the Management **Scoped Settings** page, or through the settings API.
+Four settings bound Vela in a realm: three admission limits and the run history retention. Each has a default that applies until you store an override for every realm (`global`) or for one realm (`realm`). You change them under Management **Configuration → Vela**, or through the settings API.
 
 ## Before you begin
 
-* You hold `settings:read` to open **Scoped Settings** and `settings:update` to change a value. See [Permissions](../reference/permissions.md).
+* Your platform license includes Vela. Opening **Configuration** requires `control_plane:read`; the Vela section also requires platform `licenses:read` and `settings:read`. Changing a value requires `settings:update` in its target scope. See [Permissions](../reference/permissions.md).
 * For the value every realm falls back to, you work in the platform scope, with no realm selected. To change another realm's value from the platform scope, you also hold `realms:read` and `settings:cross_realm`. See [Permissions](../reference/permissions.md#settings-permissions).
 * You understand what each limit does. See [Model pools and admission](../concepts/model-pools-and-admission.md).
 
@@ -32,9 +32,9 @@ The settings API refuses an admission limit outside its range, for example **vel
 
 {% tabs %}
 {% tab title="Console" %}
-1. In Management, open **Scoped Settings** in the **Administration** navigation group. From the **Vela Audit** page, **Change Vela limits** opens the same page with **Vela asks per person per minute** already chosen.
-2. Select **Set scoped value**.
-3. Open **Choose a setting**, type `Vela` in **Search settings**, and choose the setting. Each Vela setting shows `Vela | <key>` under its label, and its description appears below the picker.
+1. In Management, open **Configuration** and select **Vela** in the section navigation.
+2. Review **Available settings**, which lists each setting's purpose, default and supported scopes. **Saved overrides** lists values already set in the selected scope.
+3. Open a setting row, or select **Set scoped value** and choose a Vela setting. The section starts in **Platform** scope; switch to **Current tenant** when needed.
 4. In **Scope**, choose where the value applies:
    * **One tenant**: the realm in **Tenant ID**. In the **Current tenant** view, this is your realm and cannot be changed.
    * **Global · all tenants**: every realm without its own override. Offered in the **Platform** view.
@@ -42,11 +42,10 @@ The settings API refuses an admission limit outside its range, for example **vel
 6. Enter the **New value** and the **Reason** for the change. The value starts at the setting's default.
 7. Select **Save reviewed value**.
 
-The override opens in its own sheet, with the stored value and its **Change history**. It also appears as a row of the **Scoped settings** table, with **Setting**, **Owner**, **Value** and **Updated**.
+The override opens in its own sheet, with the stored value and its **Change history**. It also appears in **Saved overrides**, with **Setting**, **Owner**, **Value** and **Updated**.
 
 To open the sheet with one setting chosen, go to `/management/system/scoped-settings?setting=<key>`, for example `?setting=vela.run_retention_days`. When the setting cannot be changed from your view, the page shows **Set scoped value did not open** with the reason, for example **Changing Vela run history retention (days) requires the settings:update permission in this scope.**
 
-<figure><picture><source srcset="../.gitbook/assets/vela-scoped-settings-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-scoped-settings.png" alt="The Set scoped value sheet on Scoped Settings with Vela asks per person per minute chosen, its description, the Scope selector, Review target, New value and Reason"></picture><figcaption><p>Change Vela limits opens Set scoped value with the per-person limit chosen.</p></figcaption></figure>
 {% endtab %}
 {% tab title="API" %}
 List the overrides in your realm:
@@ -103,7 +102,7 @@ Every write is audited as `setting.scoped.set`.
 
 {% tabs %}
 {% tab title="Console" %}
-1. On **Scoped Settings**, select the override's row. Type `vela` in **Search settings or tenants** to find it.
+1. In **Configuration → Vela**, select the override's row in **Saved overrides**.
 2. In the override's sheet, select **Reset to inherited value**.
 3. In **Reset scoped value**, check the **Reviewed override**, enter a **Reason (optional)**, and select **Reset reviewed override**.
 

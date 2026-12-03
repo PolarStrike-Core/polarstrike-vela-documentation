@@ -19,11 +19,10 @@ The Control Plane records every question you ask Vela as a run: answered, failed
 1. Open the **Ask Vela** page.
 2. Select **Run history**. The **Your Vela runs** sheet lists every question you asked Vela in this realm, newest first.
 
-<figure><picture><source srcset="../.gitbook/assets/vela-run-history-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-run-history.png" alt="The Your Vela runs sheet with the search field, the run order selector and the table of runs"></picture><figcaption><p>Your own runs in the current realm, newest first.</p></figcaption></figure>
 
 | Column | Shows |
 | --- | --- |
-| **Asked (newest first)** | When you asked. The header names the current order, **Asked (oldest first)** after you change it. |
+| **Asked** | When you asked. Select the header to switch between newest first and oldest first. |
 | **Question** | The question you sent |
 | **Outcome** | **Answered**, **Failed** or **Cancelled** |
 | **Tool calls** | How many tool calls the run made or had refused |
@@ -35,7 +34,7 @@ The Control Plane records every question you ask Vela as a run: answered, failed
 ## Find a run
 
 * Type in **Search your questions** to list runs whose question contains the text, ignoring case. The search holds up to 200 characters.
-* Choose **Newest first** or **Oldest first** in the order selector.
+* Select the **Asked** column header to reverse the order. Sorting starts a new server page.
 * Choose 25, 50 or 100 in **Rows per page**, and move with **First page**, **Previous page** and **Next page**. The list has no total count: each page comes from the Control Plane in order.
 
 When the search matches nothing, the sheet shows **No runs match this search**. Select **Clear search** to list every run again. Closing the sheet clears the search and returns the list to the first page, newest first.
@@ -50,7 +49,7 @@ Select a row. The run details show:
 * **Model**, **Prompt version**, **Steps**, **Tools offered**, **Prompt tokens** and **Completion tokens**.
 * **Tool calls**: each call's model turn, tool, status, error code, argument digest, duration and whether its result was cut.
 * **Citations** and **Staged proposals**.
-* **Limits**: the budgets the run ran under.
+* **Run limits**: the budgets the run ran under.
 
 A cancelled run shows what it did before it stopped: its steps, tool calls and tokens so far.
 

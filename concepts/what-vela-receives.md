@@ -2,7 +2,7 @@
 description: "Understand what Vela receives with each question: the question, the page you ask from and the earlier turns of the conversation, with their limits."
 tags: [Vela, Concepts, Page context, Conversation history]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # What Vela receives
@@ -25,14 +25,14 @@ Vela reads the newest earlier turns that fit in 10 turns and 12,000 bytes of que
 
 The composer in the Vela panel and on the Ask Vela page shows a checkbox, **Include** followed by the page's label, checked by default:
 
-* On a page that publishes its record, the label is the record's label. The Atlas incident detail page publishes `INC-<number> <title>`, so the checkbox reads, for example, **Include INC-42 Beacon to 203.0.113.9**.
-* On any other Console page, the label is `the <page> page`, named after the navigation item, for example **Include the Incidents page**.
+* On a page that publishes its record, the label is the record's label. The Atlas case page publishes `CASE-<number> <title>`, so the checkbox reads, for example, **Include CASE-42 Beacon to 203.0.113.9**.
+* On any other Console page, the label is `the <page> page`, named after the navigation item, for example **Include the Cases page**.
 * On the Ask Vela page, the checkbox offers the last product page you visited before you opened Ask Vela.
 * Vela's own pages and routes outside the Console navigation offer no checkbox.
 
 While the checkbox stays checked, each question you send, edit or retry carries that page as `context`. Clear it to send no page.
 
-When the page carries a record and your question says "this" incident or "this" record, Vela passes that record's ID to a tool that accepts it. The page proves nothing about access: the tool checks your permissions as it always does.
+When the page carries a record and your question says "this" case or "this" record, Vela passes that record's ID to a tool that accepts it. The page proves nothing about access: the tool checks your permissions as it always does.
 
 ## Earlier turns of the conversation
 

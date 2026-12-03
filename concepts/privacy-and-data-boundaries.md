@@ -2,7 +2,7 @@
 description: "Understand which records Vela can read, what each question sends to the model, how answers stay inside your realm, what the Control Plane stores about each run, and what stays in your browser."
 tags: [Vela, Concepts, Privacy, Realms]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Privacy and data boundaries
@@ -13,7 +13,7 @@ Vela never has more access than the person who asks. Every run happens in one re
 
 | Boundary | How it is enforced |
 | --- | --- |
-| Your permissions | A tool is offered only when you hold its permission, and it runs as you. Atlas tools check your permissions again when they read, for example `incidents:read` before an incident summary. |
+| Your permissions | A tool is offered only when you hold its permission, and it runs as you. Atlas tools check your permissions again when they read, for example `cases:read` before a case summary. |
 | Your realm | Each run uses the realm selected in your session. Tools receive that realm and your identity, and nothing else. |
 | The page you ask from | The page context names a page and, at most, one record. It grants nothing: a tool given that record's ID still checks your permissions. |
 | Withheld sections | A tool that combines several kinds of record leaves out each part you may not read. The Atlas health summary marks such a section **Withheld** with the permission it requires, and reveals nothing about its contents. |

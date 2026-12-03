@@ -2,7 +2,7 @@
 description: "Look up the Control Plane endpoints for asking Vela, reading Vela runs, assigning Vela's model pool and calling the Atlas tools, with the permission each one needs."
 tags: [Vela, Reference, API]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # API endpoints
@@ -15,15 +15,15 @@ Vela's endpoints are on the Control Plane under `/api/v1`. They use the Console 
 | --- | --- | --- |
 | `POST /api/v1/vela/ask` | `askVela` | `vela:use` and the `vela` license feature |
 
-{% code title="Request body asked from an Atlas incident page" %}
+{% code title="Request body asked from an Atlas case page" %}
 ```json
 {
-  "question": "Which alerts in this incident are the most severe?",
+  "question": "Which alerts in this case are the most severe?",
   "context": {
-    "label": "INC-<number> <title>",
-    "route": "/atlas/incidents/<incident id>",
+    "label": "CASE-<number> <title>",
+    "route": "/atlas/cases/<case id>",
     "product": "atlas",
-    "entity": { "kind": "incident", "id": "<incident id>", "label": "INC-<number> <title>" }
+    "entity": { "kind": "case", "id": "<case id>", "label": "CASE-<number> <title>" }
   },
   "history": [
     { "question": "<an earlier question>", "answer": "<the answer Vela gave>" }
@@ -80,26 +80,28 @@ Atlas serves its Vela tools as endpoints too. Vela calls the same service functi
 | Method and path | Operation | Needs |
 | --- | --- | --- |
 | `GET /api/v1/vela-tools` | `listVelaTools` | `vela:use` |
-| `POST /api/v1/vela-tools/incident-summary` | `summarizeIncidentForVela` | `incidents:read` |
+| `POST /api/v1/vela-tools/case-summary` | `summarizeCaseForVela` | `cases:read` |
 | `POST /api/v1/vela-tools/platform-health-summary` | `summarizePlatformHealthForVela` | `vela:use`, plus each section's permission |
-| `GET /api/v1/vela-tools/proposals` | `listVelaProposals` | `incidents:read` |
-| `POST /api/v1/vela-tools/proposals` | `stageVelaProposal` | `vela:use` and `incidents:read` |
-| `GET /api/v1/vela-tools/proposals/{proposal_id}` | `getVelaProposal` | `incidents:read` |
-| `POST /api/v1/vela-tools/proposals/{proposal_id}/approve` | `approveVelaProposal` | `incidents:update` |
-| `POST /api/v1/vela-tools/proposals/{proposal_id}/reject` | `rejectVelaProposal` | `incidents:read`; `incidents:update` to reject another person's proposal |
+| `GET /api/v1/vela-tools/proposals` | `listVelaProposals` | `cases:read` |
+| `POST /api/v1/vela-tools/proposals` | `stageVelaProposal` | `vela:use` and `cases:read` |
+| `GET /api/v1/vela-tools/proposals/{proposal_id}` | `getVelaProposal` | `cases:read` |
+| `POST /api/v1/vela-tools/proposals/{proposal_id}/approve` | `approveVelaProposal` | `cases:update` |
+| `POST /api/v1/vela-tools/proposals/{proposal_id}/reject` | `rejectVelaProposal` | `cases:read`; `cases:update` to reject another person's proposal |
 
-`POST /api/v1/vela-tools/incident-summary` takes exactly one of `incident_id` (the incident's UUID) or `incident_number` (written `INC-<number>`). The number resolves only inside your realm.
+`POST /api/v1/vela-tools/case-summary` takes exactly one of `case_id` (the case's UUID) or `case_number` (written `CASE-<number>`). The number resolves only inside your realm.
 
-{% code title="Summarize an incident by its number" %}
+{% code title="Summarize a case by its number" %}
 ```http
-POST /api/v1/vela-tools/incident-summary
+POST /api/v1/vela-tools/case-summary
 Content-Type: application/json
 
-{ "incident_number": "INC-<number>" }
+{ "case_number": "CASE-<number>" }
 ```
 {% endcode %}
 
-`GET /api/v1/vela-tools/proposals` takes `status` (`pending`, `approved`, `rejected`, `expired` or `all`, default `pending`), `limit` (1 to 200, default 50) and `cursor`.
+`POST /api/v1/vela-tools/proposals` takes `proposal_id`, `case_id`, `expected_revision`, `change`, `rationale` and `citations`. `GET /api/v1/vela-tools/proposals` takes `status` (`pending`, `approved`, `rejected`, `expired` or `all`, default `pending`), `limit` (1 to 200, default 50) and `cursor`. It lists case proposals only. A proposal staged against an incident, before incidents were folded into cases, is left out of the list but still shows in the shared **Approvals** inbox; it never applies, and the reject endpoint or the inbox can still decline it.
+
+The same proposals are requests of the kind `atlas.vela.incident_change` on Core's approvals engine, and the shared **Approvals** inbox decides them through that engine.
 
 ## Settings
 

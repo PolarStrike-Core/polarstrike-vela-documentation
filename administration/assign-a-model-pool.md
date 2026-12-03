@@ -32,6 +32,8 @@ Vela takes any chat role, but its default is `conversation`. The embedding role 
 
 ## Assign the pool
 
+The same Vela assignment is also available under Management **Configuration → Vela → Model pool** when the platform license includes Vela. It applies to the current tenant, uses the same `llm:read` and `llm:manage` permissions, and changes the same assignment. **Smart LLM Pools** opens the shared workspace for provider hosts, model endpoints and pool publication.
+
 1. Select the **Assignments** tab. The table lists every consumer of the realm's pools with **Consumer**, **Status**, **Pool** and **Role**.
 2. Select the **Vela** row, described as **The platform conversation assistant.** The **Vela pool assignment** sheet opens.
 3. In **Published pool**, choose the pool. The list shows each enabled, published pool as its name and published version, for example `<pool name> | v<version>`.

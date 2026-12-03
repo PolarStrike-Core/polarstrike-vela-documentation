@@ -2,7 +2,7 @@
 description: "Look up every field of a Vela run record and of the run summaries that list it, as the run history and audit API return them."
 tags: [Vela, Reference, Run history, Audit]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Run record fields
@@ -73,11 +73,11 @@ The page context and the earlier turns sent with a question are not part of the 
 | Field | Meaning |
 | --- | --- |
 | `tool` | The propose tool, for example `atlas.propose_incident_change` |
-| `title` | The tool's title, for example **Propose an incident change** |
+| `title` | The tool's title, for example **Propose a case change** |
 | `proposal_id` | The staged proposal |
 | `status` | The status the tool reported, for example `pending` |
-| `apply_permission` | The permission the approver needs, for example `incidents:update` |
-| `review_route` | The Console path where the proposal is reviewed |
+| `apply_permission` | The permission the approver needs, for example `cases:update` |
+| `review_route` | The Console path where the proposal is reviewed, for example `/approvals` for an Atlas proposal |
 
 ## Limits object
 

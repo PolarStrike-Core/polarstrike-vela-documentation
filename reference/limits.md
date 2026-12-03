@@ -2,7 +2,7 @@
 description: "Look up every limit that bounds a Vela question, its page context and earlier turns, a run, admission, run history and the Atlas tools, with its value and what happens when it is reached."
 tags: [Vela, Reference, Limits]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Limits
@@ -70,9 +70,9 @@ Minutes are clock minutes on the database's clock. The counts are kept in Postgr
 
 | Limit | Value |
 | --- | --- |
-| Alerts in an incident summary | **Alerts per incident summary**, 10 by default, 1 to 50 |
-| Entities in an incident summary | 10, riskiest first |
-| History events in an incident summary | 5, newest first |
+| Linked alerts in a case summary | **Alerts per case summary**, 10 by default, 1 to 50 |
+| Open tasks in a case summary | 10, required and overdue first |
+| History entries in a case summary | 5, newest first |
 | Items per Atlas health section | 10, with the total |
 | Proposal rationale | 4,000 bytes |
 | Citations in a proposal | 50 |

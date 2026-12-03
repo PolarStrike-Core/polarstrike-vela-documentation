@@ -2,12 +2,12 @@
 description: "Learn what Vela does in the Console, what it needs to run, and the order to read this space in."
 tags: [Vela, Overview]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Vela
 
-Vela is the assistant built into the PolarStrike Console. You ask it a question in plain language from any Console page, with the page you are on and the earlier turns of the conversation as context, and the Control Plane answers through the Smart LLM Pool that your realm assigned to Vela. When a product contributes tools, Vela reads your records through them with your own permissions, cites each record it used, and stages changes for an operator to approve instead of making them. Analysts use Vela to understand incidents and platform health. Administrators decide which model pool it uses, who may ask it, and how often, and they audit every run on the **Vela Audit** page.
+Vela is the assistant built into the PolarStrike Console. You ask it a question in plain language from any Console page, with the page you are on and the earlier turns of the conversation as context, and the Control Plane answers through the Smart LLM Pool that your realm assigned to Vela. When a product contributes tools, Vela reads your records through them with your own permissions, cites each record it used, and stages changes for an operator to approve instead of making them. Analysts use Vela to understand cases and platform health. Administrators decide which model pool it uses, who may ask it, and how often, and they audit every run on the **Vela Audit** page.
 
 ## Start here
 
@@ -15,7 +15,7 @@ Vela is the assistant built into the PolarStrike Console. You ask it a question 
 2. [Ask Vela your first question](quickstart.md): open Vela, ask, and read the answer and its evidence.
 3. [How Vela answers](concepts/how-vela-answers.md): what Vela receives, which tools it may call, and the budgets that end a run.
 4. [Privacy and data boundaries](concepts/privacy-and-data-boundaries.md): what stays in your realm, what is stored, and for how long.
-5. [Atlas tools for Vela](atlas/vela-in-atlas.md): incident summaries, Atlas health and staged incident changes.
+5. [Atlas tools for Vela](atlas/vela-in-atlas.md): case summaries, Atlas health and staged case changes.
 
 ## Prerequisites
 
@@ -45,9 +45,9 @@ Both places share one conversation history. It is saved in your browser for your
 | Capability | Where it comes from | Page |
 | --- | --- | --- |
 | Answer questions and explain findings | The model in your realm's assigned pool | [How Vela answers](concepts/how-vela-answers.md) |
-| Summarize an Atlas incident with citations, named by its `INC-` number or the page you are on | The Atlas tool `atlas.incident_summary` | [Summarize an Atlas incident](atlas/summarize-an-incident.md) |
+| Summarize an Atlas case with citations, named by its `CASE-` number or the page you are on | The Atlas tool `atlas.incident_summary` | [Summarize an Atlas case](atlas/summarize-a-case.md) |
 | Summarize Atlas source, Indexer and detection health | The Atlas tool `atlas.platform_health_summary` | [Check Atlas health with Vela](atlas/check-atlas-health.md) |
-| Stage an incident status, priority or note change | The Atlas tool `atlas.propose_incident_change` | [Ask Vela to propose an incident change](atlas/propose-an-incident-change.md) |
+| Stage a case status, priority or note change for approval in **Approvals** | The Atlas tool `atlas.propose_incident_change` | [Ask Vela to propose a case change](atlas/propose-a-case-change.md) |
 | Show you every question you asked and what it cost | Your run history | [Review your Vela runs](tasks/review-your-runs.md) |
 | Show auditors every question asked in a realm | The **Vela Audit** page | [Audit Vela runs in a realm](administration/audit-vela-runs.md) |
 

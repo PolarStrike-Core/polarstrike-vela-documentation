@@ -2,7 +2,7 @@
 description: "Find the cause of a Vela refusal, a missing or disabled launcher, or a failed or cancelled answer, from the exact message the Console shows."
 tags: [Vela, Troubleshooting, Errors]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Troubleshoot Vela
@@ -68,7 +68,7 @@ Wait the time the message names, or for a running question to finish, then selec
 
 | Message | Fix |
 | --- | --- |
-| **Vela used all of its reasoning steps without reaching an answer (VELA_STEP_LIMIT). Ask a narrower question.** | Ask about one record at a time, and name it by its `INC-` number or from its page |
+| **Vela used all of its reasoning steps without reaching an answer (VELA_STEP_LIMIT). Ask a narrower question.** | Ask about one record at a time, and name it by its `CASE-` number or from its page |
 | **This question needed more tokens than one conversation may spend (VELA_TOKEN_BUDGET_EXCEEDED). Ask a narrower question.** | Ask for fewer records or a shorter answer, or start a **New chat** so fewer earlier turns are sent |
 | **Vela ran out of time before answering (VELA_TIMEOUT). Try again, or ask a narrower question.** | Ask again. If it repeats, check the provider host's latency. |
 
@@ -80,7 +80,7 @@ Open the run in **Run history**: **Tool calls** shows which calls ran, failed or
 
 ## Vela answers, but not as expected
 
-An answer without evidence, an incident or page Vela does not see, a withheld health section, a proposal that cannot be decided, missing conversations and run history errors are on [Troubleshoot answers, proposals and history](troubleshoot-answers.md).
+An answer without evidence, a case or page Vela does not see, a withheld health section, a proposal that cannot be decided, missing conversations and run history errors are on [Troubleshoot answers, proposals and history](troubleshoot-answers.md).
 
 ## Related
 

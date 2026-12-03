@@ -2,7 +2,7 @@
 description: "Open Vela from any Console page, ask your first question, and check the answer, its evidence and its run record."
 tags: [Vela, Quickstart]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Ask Vela your first question
@@ -40,7 +40,7 @@ The floating launcher is hidden on this page. The top-bar **Ask Vela** button fo
 ## Ask a question
 
 1. Type your question in the **Ask Vela** prompt, or select a starter: **Prioritize my next move**, **Explain a finding** or **Work through a problem**. A starter fills the prompt; it does not send.
-2. Check the page context above the prompt. **Include** followed by the page's label, for example **Include the Incidents page**, sends the page you asked from with the question. Clear the checkbox to send no page. See [The page you ask from](concepts/what-vela-receives.md#the-page-you-ask-from).
+2. Check the page context above the prompt. **Include** followed by the page's label, for example **Include the Cases page**, sends the page you asked from with the question. Clear the checkbox to send no page. See [The page you ask from](concepts/what-vela-receives.md#the-page-you-ask-from).
 3. Press Enter or select **Send message**. Press Shift and Enter for a new line. A question holds up to 4,000 characters.
 4. While Vela works, the reply reads **Retrieving evidence and composing an answer**. Select **Stop response** to cancel. The answer then reads **Response stopped.** and the run is recorded as cancelled.
 
@@ -80,4 +80,4 @@ A row with the outcome **Answered** and a model name means the license, the pool
 * [How Vela answers](concepts/how-vela-answers.md)
 * [Manage your conversations](tasks/manage-conversations.md)
 * [Review your Vela runs](tasks/review-your-runs.md)
-* [Summarize an Atlas incident](atlas/summarize-an-incident.md)
+* [Summarize an Atlas case](atlas/summarize-a-case.md)

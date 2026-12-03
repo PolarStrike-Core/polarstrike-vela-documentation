@@ -21,9 +21,9 @@
 ## Vela in Atlas
 
 * [Atlas tools for Vela](atlas/vela-in-atlas.md)
-* [Summarize an Atlas incident](atlas/summarize-an-incident.md)
+* [Summarize an Atlas case](atlas/summarize-a-case.md)
 * [Check Atlas health with Vela](atlas/check-atlas-health.md)
-* [Ask Vela to propose an incident change](atlas/propose-an-incident-change.md)
+* [Ask Vela to propose a case change](atlas/propose-a-case-change.md)
 * [Approve or reject a Vela proposal](atlas/decide-a-proposal.md)
 * [Control what Vela may do in Atlas](atlas/control-atlas-tools.md)
 

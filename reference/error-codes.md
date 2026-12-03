@@ -2,7 +2,7 @@
 description: "Look up every error code Vela, its admission checks, its tools and its run history return, with the HTTP status, the message the chat shows and the fix."
 tags: [Vela, Reference, Errors]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Error codes
@@ -63,7 +63,7 @@ These codes go back to the model as a tool result. The model can correct its cal
 | `VELA_TOOL_TIMEOUT` | The tool did not finish within 30 seconds |
 | `VELA_PROPOSAL_REPEATED` | This exact proposal was already sent in this run |
 | `FORBIDDEN` | The tool refused because you lack a permission it checks |
-| `NOT_FOUND` | The record does not exist in your realm, or the tool is not registered. An `INC-` number that no incident in your realm carries reads as `NOT_FOUND`. |
+| `NOT_FOUND` | The record does not exist in your realm, or the tool is not registered. A `CASE-` number that no case in your realm carries reads as `NOT_FOUND`. |
 | `CONFLICT` or `VALIDATION_FAILED` | The tool refused the request. The message says why, for example an Atlas code below. |
 
 `VELA_PROTOCOL_ERROR` goes back to the model when its reply is a malformed protocol object. It uses a turn but is not a tool call.
@@ -75,14 +75,15 @@ Atlas puts these codes at the start of a `CONFLICT` message.
 | Code | Message |
 | --- | --- |
 | `VELA_TOOL_DISABLED` | the AI assistance policy disables `<tool>` |
-| `VELA_PROPOSALS_DISABLED` | the AI assistance policy does not allow incident proposals |
-| `INCIDENT_CHANGED` | the incident is at revision `<revision>`; restate the proposal from the current incident |
+| `VELA_PROPOSALS_DISABLED` | the AI assistance policy does not allow case proposals |
+| `CASE_CHANGED` | the case is at revision `<revision>`; restate the proposal from the current case |
+| `CASE_NOT_EDITABLE` | archived or merged cases keep their history and cannot change |
 | `VELA_PROPOSAL_ID_IN_USE` | choose a new proposal_id |
 | `VELA_PROPOSAL_NOT_PENDING` | the proposal was decided or has expired |
-| `VELA_PROPOSAL_INVALID` | the stored proposal does not match its contract |
+| `VELA_PROPOSAL_INVALID` | the stored proposal does not match its contract. A proposal staged against an incident, before incidents were folded into cases, reads instead: reject it and ask Vela to propose the change on the case. |
 | `SETTINGS_POLICY_INVALID` | the active `atlas.ai_assistance` policy does not match its contract |
 
-`atlas.incident_summary` refuses an argument it cannot read with `VALIDATION_FAILED`: `give exactly one of incident_id and incident_number`, or `incident_number must be written INC-<number>, for example INC-42`.
+`atlas.incident_summary` refuses an argument it cannot read with `VALIDATION_FAILED`: `give exactly one of case_id and case_number`, or `case_number must be written CASE-<number>, for example CASE-42`.
 
 The **AI assistance** policy editor reports `PROPOSALS_WITHOUT_TOOL` (**enable the propose tool, or turn proposals off**) as an error and `NO_TOOLS` (**Vela will have no Atlas tools**) as a warning.
 

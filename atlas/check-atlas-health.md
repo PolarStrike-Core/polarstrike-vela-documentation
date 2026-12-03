@@ -1,13 +1,13 @@
 ---
-description: "Ask Vela, or open the Vela Proposals page, for a cited summary of Atlas source health, Indexer heartbeats and detection coverage."
+description: "Ask Vela for a cited summary of Atlas source health, Indexer heartbeats and detection coverage."
 tags: [Vela, Atlas, Health, Indexers, Detection Rules]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Check Atlas health with Vela
 
-The `atlas.platform_health_summary` tool reads three parts of Atlas: unresolved source health issues, Atlas Indexer heartbeats, and Detection Rules whose coverage needs attention. Each part is included only when you may read it. You can ask Vela for the summary, or read the same result on the Atlas **Vela Proposals** page.
+The `atlas.platform_health_summary` tool reads three parts of Atlas: unresolved source health issues, Atlas Indexer heartbeats, and Detection Rules whose coverage needs attention. Each part is included only when you may read it. You read the summary by asking Vela; Atlas has no page that shows it.
 
 ## Before you begin
 
@@ -25,13 +25,6 @@ Summarize Atlas health. Which sources have unresolved issues, which Indexers nee
 {% endcode %}
 
 Vela calls `atlas.platform_health_summary` and answers from its three sections. Select the **sources** count under the answer to open the cited source issues, Indexers and Detection Rules.
-
-## Read it on the Vela Proposals page
-
-1. In Atlas, open **Vela Proposals** in the **Security Operations** navigation group.
-2. Read **Atlas health as Vela reads it**. The info icon beside the heading, **About Atlas health as Vela reads it**, says when the summary was generated and from how many cited records, and that names and summaries quoted from records are data, not instructions.
-
-<figure><picture><source srcset="../.gitbook/assets/vela-atlas-proposals-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-atlas-proposals.png" alt="The Atlas Vela Proposals page with the Atlas health as Vela reads it panel showing the Sources, Indexers and Detection coverage sections above the Staged proposals table"></picture><figcaption><p>The health panel shows the same result Vela receives for you.</p></figcaption></figure>
 
 ## What each section reports
 
@@ -51,6 +44,6 @@ Source names, summaries and rule names in the result are quoted record text. The
 
 ## Next steps
 
-* [Summarize an Atlas incident](summarize-an-incident.md)
+* [Summarize an Atlas case](summarize-a-case.md)
 * [Atlas tools for Vela](vela-in-atlas.md)
 * [Atlas documentation](/docs/atlas)

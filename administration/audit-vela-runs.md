@@ -2,7 +2,7 @@
 description: "Read every Vela run in a realm, one person's runs, or one run in full, on the Vela Audit page or through the Vela audit API, and find the related audit records."
 tags: [Vela, Administration, Audit, API]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Audit Vela runs in a realm
@@ -26,13 +26,13 @@ Reading runs is not gated by the license, so runs stay auditable after a license
 2. Narrow the list:
    * Type in **Search questions** to list runs whose question contains the text, ignoring case, up to 200 characters.
    * Choose a person in the **Asked by** filter to list only their runs.
-   * Choose **Newest first** or **Oldest first** in the order selector.
+   * Select the **Asked** column header to switch between newest first and oldest first. Sorting requests a fresh page from the Control Plane.
 3. Choose 25, 50 or 100 in **Rows per page**, and move with **First page**, **Previous page** and **Next page**. The list has no total count: each page comes from the Control Plane in order.
 
 | Column | Shows |
 | --- | --- |
-| **Asked (newest first)** | When the question was asked. The header reads **Asked (oldest first)** in the other order. |
-| **Asked by** | The person's name, or their user ID without `users:read` |
+| **Asked** | When the question was asked; its arrow shows the current sort direction. |
+| **Asked by** | The person's name when readable, otherwise **Another user** |
 | **Question** | The first 240 characters of the question |
 | **Outcome** | **Answered**, **Failed** or **Cancelled**. The tooltip on **Cancelled** reads **The person stopped this question or their connection closed before Vela answered.** |
 | **Tool calls** | How many tool calls the run made or had refused |
@@ -41,7 +41,6 @@ Reading runs is not gated by the license, so runs stay auditable after a license
 
 Without `vela:runs:read`, the page shows **Reading Vela runs requires the vela:runs:read permission in this realm.** Without `users:read`, the **Asked by** filter is disabled with **Listing people requires users:read. Open a run to show only its person's runs.**
 
-<figure><picture><source srcset="../.gitbook/assets/vela-audit-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-audit.png" alt="The Vela Audit page with the Change Vela limits link, the Search questions field, the Asked by filter, the run order selector and the table of runs with Asked, Asked by, Question, Outcome, Tool calls, Tokens and Model columns"></picture><figcaption><p>Every Vela run in the current realm, newest first.</p></figcaption></figure>
 {% endtab %}
 {% tab title="API" %}
 {% code title="Newest runs in your realm" %}
@@ -60,9 +59,9 @@ GET /api/v1/vela/audit/runs?limit=50
 
 Each item is a run summary: `id`, `user_id`, `status`, `question`, `error_code`, `limit_hit`, `model`, `steps`, `tool_call_count`, `proposal_count`, `prompt_tokens`, `completion_tokens`, `started_at` and `duration_ms`. The page's `next_cursor` is absent on the last page.
 
-{% code title="One person's questions that mention an incident, oldest first" %}
+{% code title="One person's questions that mention a case, oldest first" %}
 ```http
-GET /api/v1/vela/audit/runs?user_id=<user id>&sort=asked_asc&search=incident
+GET /api/v1/vela/audit/runs?user_id=<user id>&sort=asked_asc&search=case
 ```
 {% endcode %}
 {% endtab %}
@@ -73,7 +72,7 @@ GET /api/v1/vela/audit/runs?user_id=<user id>&sort=asked_asc&search=incident
 {% tabs %}
 {% tab title="Console" %}
 1. Select a row. The **Vela run** sheet opens, with **Asked** and the time of the question under its title.
-2. Read the run: the outcome, its error code and the budget that ended it, the duration, **Question**, **Answer**, **Asked by**, **Model**, **Prompt version**, **Steps**, **Tools offered**, **Prompt tokens**, **Completion tokens**, then **Tool calls**, **Citations**, **Staged proposals** and **Limits**.
+2. Read the **Run**, **Question**, **Answer**, **Tool calls**, **Citations**, **Staged proposals**, **Usage** and **Run limits** sections. A recorded error or reached budget adds **Error and limits**. A run without an answer says so explicitly.
 3. To see everything this person asked, select **Show only this person's runs** in the footer. The list filters to them and the sheet closes. The button is absent when the list already shows only that person. Select **Close** to return to the list as it was.
 {% endtab %}
 {% tab title="API" %}
@@ -89,15 +88,15 @@ The response holds the whole run record, including the answer, every tool call, 
 
 A cancelled run keeps what it did before it stopped. See [Run record fields](../reference/run-record.md).
 
-## Change the Vela limits from this page
+## Change the Vela limits
 
-**Change Vela limits**, in the page header, opens **Scoped Settings** with **Set scoped value** and **Vela asks per person per minute** chosen. The link appears when you hold `settings:read`. See [Change Vela ask limits and run retention](change-ask-limits.md).
+Open **Configuration → Vela** in Management. The section appears when the platform license includes Vela and your platform permissions include reading licenses and settings. Audit history remains permission-gated independently of this settings section. See [Change Vela ask limits and run retention](change-ask-limits.md).
 
 ## Follow a run into other records
 
 | To see | Look in |
 | --- | --- |
-| What a staged Atlas proposal became | The audit trail of the incident: `incident.vela_proposal.approved`, `incident.vela_proposal.rejected` or `incident.vela_proposal.withdrawn` |
+| What a staged Atlas proposal became | The request in the shared **Approvals** inbox, and the audit trail for the case: `case.vela_proposal.approved`, `case.vela_proposal.rejected` or `case.vela_proposal.withdrawn` |
 | Who changed an admission limit or the retention | The settings audit actions `setting.scoped.set` and `setting.scoped.reset` |
 | Who changed the pool Vela uses, its assignment, or a provider host or model endpoint behind it | Core's audit trail, recorded as the signed-in person in the same transaction as the change: the `llm_pool.*`, `llm_consumer.*`, `llm_host.*` and `llm_model.*` actions listed in [Assign a model pool to Vela](assign-a-model-pool.md#every-change-is-audited) |
 | Which model answered | The run's `model`, `pool_id`, `pool_version` and `model_endpoint_id` |

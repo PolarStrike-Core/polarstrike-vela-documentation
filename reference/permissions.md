@@ -2,7 +2,7 @@
 description: "Look up every permission that gates Vela, its model pool, its run history and its Atlas tools, and what each one allows."
 tags: [Vela, Reference, Permissions]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Permissions
@@ -26,8 +26,10 @@ In a licensed deployment, a person without `vela:use` sees the launcher and the 
 
 | Permission | What it gates in Vela |
 | --- | --- |
-| `incidents:read` | `atlas.incident_summary` and `atlas.propose_incident_change` are offered. Opening **Vela Proposals**. |
-| `incidents:update` | Approving a Vela incident proposal, and rejecting someone else's |
+| `cases:read` | `atlas.incident_summary` (the case summary) and `atlas.propose_incident_change` (the case change proposal) are offered. Seeing Vela's case proposals in the **Approvals** inbox. |
+| `cases:update` | Approving a Vela case proposal, and rejecting someone else's |
+| `cases:comment` | Applying an approved note proposal, checked for the approver by the case note command |
+| `alerts:read` | Alert titles, severities and Detection Rules in a case summary. Without it, linked alerts are described by ID and link time only. |
 | `collector_sources:read` | The **Sources** section of the Atlas health summary |
 | `indexers:read` | The **Indexers** section of the Atlas health summary |
 | `detection_rules:read` | The **Detection coverage** section of the Atlas health summary |
