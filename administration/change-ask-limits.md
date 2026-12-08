@@ -1,133 +1,67 @@
 ---
-description: "Change Vela question limits and run-history retention for one tenant or the platform in Configuration, or through the settings API."
-tags: [Vela, Administration, Settings, Rate limits, Retention]
+description: "Change how many questions people may ask Vela and how long Vela runs are kept, for one realm or as the platform value every realm falls back to."
+tags: [Vela, Limits, Settings, Administration]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
-# Change Vela ask limits and run retention
+# Change Vela limits
 
-Four settings bound Vela in a realm: three admission limits and the run history retention. Each has a default that applies until you store an override for every realm (`global`) or for one realm (`realm`). You change them under Management **Configuration → Vela**, or through the settings API.
+Four settings bound Vela in a realm: three ask limits and how long runs are kept. Each starts at a default. You can set a platform value that every realm uses, and a value for one realm that takes its place there. You change them in **Vela limits**: in a tenant for that realm's value, or in Platform administration for the platform value.
 
-## Before you begin
+## The Vela settings
 
-* Your platform license includes Vela. Opening **Configuration** requires `control_plane:read`; the Vela section also requires platform `licenses:read` and `settings:read`. Changing a value requires `settings:update` in its target scope. See [Permissions](../reference/permissions.md).
-* For the value every realm falls back to, you work in the platform scope, with no realm selected. To change another realm's value from the platform scope, you also hold `realms:read` and `settings:cross_realm`. See [Permissions](../reference/permissions.md#settings-permissions).
-* You understand what each limit does. See [Model pools and admission](../concepts/model-pools-and-admission.md).
+<figure><picture><source srcset="../.gitbook/assets/vela-limits-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-limits.webp" alt="Vela limits in Tenant settings with the four Vela settings, their values, where each value comes from and the Set scoped value button"></picture><figcaption><p>Vela limits</p></figcaption></figure>
 
-## The settings
+Open **Settings** in **Management**, then **Configuration**. In a tenant the page is **Tenant settings**; in Platform administration it shows the configuration of the Control Plane itself, with the same **Vela limits** section.
 
-| Key | Label in the Console | Default | Range |
+1. **Vela limits** in the section list goes to the Vela settings. It shows when the License includes Vela.
+2. **Vela asks per person per minute** is one of the four settings. Each row shows its purpose, the **Value** in force, and its **Default**. Select a row to set its value, or, when it already has a value of its own, to see that value and its change history.
+3. **From** says where the value comes from: **Default**, **Platform** or **This tenant**.
+4. **Set scoped value** sets a value for any Vela setting.
+
+| Setting | Default | Range | What it does |
 | --- | --- | --- | --- |
-| `vela.asks_per_person_per_minute` | **Vela asks per person per minute** | 20 | 1 to 600 |
-| `vela.asks_per_realm_per_minute` | **Vela asks per realm per minute** | 120 | 1 to 10,000 |
-| `vela.asks_in_flight_per_person` | **Vela asks in flight per person** | 2 | 1 to 16 |
-| `vela.run_retention_days` | **Vela run history retention (days)** | 90 | 7 to 3,650 |
+| **Vela asks in flight per person** | 2 | 1 to 16 | How many questions one person may have running at the same time |
+| **Vela asks per person per minute** | 20 | 1 to 600 | How many questions one person may ask in a clock minute |
+| **Vela asks per realm per minute** | 120 | 1 to 10,000 | How many questions everyone in the realm together may ask in a clock minute |
+| **Vela run history retention (days)** | 90 | 7 to 3,650 | How many days each run is kept before it is removed |
 
-All four are in the `Vela` category. The description of each admission limit ends with **Counted across every Control Plane process.**: the counts are shared in PostgreSQL, so the value you set is the limit for the whole deployment.
-
-The settings API refuses an admission limit outside its range, for example **vela.asks_in_flight_per_person must be a whole number from 1 to 16**. A stored retention outside its range is clamped. Each realm also keeps at most 50,000 runs, whatever the retention.
+The ask limits count across every Control Plane in the deployment, so the value you set is the limit for the whole deployment, not for each Control Plane. A realm also keeps at most its newest 50,000 runs, whatever the retention. What a person sees when they reach a limit is in [Model pools and admission](../concepts/model-pools-and-admission.md#the-ask-limits).
 
 ## Change a setting
 
-{% tabs %}
-{% tab title="Console" %}
-1. In Management, open **Configuration** and select **Vela** in the section navigation.
-2. Review **Available settings**, which lists each setting's purpose, default and supported scopes. **Saved overrides** lists values already set in the selected scope.
-3. Open a setting row, or select **Set scoped value** and choose a Vela setting. The section starts in **Platform** scope; switch to **Current tenant** when needed.
-4. In **Scope**, choose where the value applies:
-   * **One tenant**: the realm in **Tenant ID**. In the **Current tenant** view, this is your realm and cannot be changed.
-   * **Global · all tenants**: every realm without its own override. Offered in the **Platform** view.
-5. Select **Review target**. The panel reads **Create override** when the scope has no value yet, or **Replace reviewed override** with the value stored now.
-6. Enter the **New value** and the **Reason** for the change. The value starts at the setting's default.
-7. Select **Save reviewed value**.
+1. Select the setting's row, or select **Set scoped value** and choose the setting in **Setting**. Search for `Vela` to list only the Vela settings.
+2. In **Scope**, choose where the value applies: **One tenant**, the realm you work in, or **Global | all tenants**, every realm without a value of its own. **Global | all tenants** is offered only in Platform administration.
+3. Select **Review target**. The panel says **Create override** when the scope has no value yet, or **Replace reviewed override** with the value stored now.
+4. Enter the **New value** and the **Reason** for the change.
+5. Select **Save reviewed value**.
 
-The override opens in its own sheet, with the stored value and its **Change history**. It also appears in **Saved overrides**, with **Setting**, **Owner**, **Value** and **Updated**.
+The new value applies to the next question. An ask limit outside its range is refused when you save, and the sheet names the range. The value then shows in **Value**, and **From** shows where it comes from.
 
-To open the sheet with one setting chosen, go to `/management/system/scoped-settings?setting=<key>`, for example `?setting=vela.run_retention_days`. When the setting cannot be changed from your view, the page shows **Set scoped value did not open** with the reason, for example **Changing Vela run history retention (days) requires the settings:update permission in this scope.**
+To go back to the inherited value, open the setting's row and reset its value. The change history stays.
 
-{% endtab %}
-{% tab title="API" %}
-List the overrides in your realm:
+## Who can do what
 
-{% code title="List the overrides in your realm" %}
-```http
-GET /api/v1/settings/scoped?scope_type=realm
-```
-{% endcode %}
-
-Each row has the setting's `key`, its `value_json`, and the `id` and `updated_at` that a replacement or reset must quote. A key with no row uses the global override, or the default.
-
-Send one request per setting, with a new `request_id` for each change. `reason` is optional.
-
-{% code title="Allow 30 asks per person per minute in your realm" %}
-```http
-PUT /api/v1/settings/scoped
-Content-Type: application/json
-
-{
-  "request_id": "<new UUID>",
-  "expected": { "state": "missing" },
-  "scope_type": "realm",
-  "key": "vela.asks_per_person_per_minute",
-  "value": 30,
-  "reason": "<why the limit changes>"
-}
-```
-{% endcode %}
-
-{% code title="Replace the retention override in your realm with 180 days" %}
-```http
-PUT /api/v1/settings/scoped
-Content-Type: application/json
-
-{
-  "request_id": "<new UUID>",
-  "expected": { "state": "present", "id": "<row id>", "updated_at": "<row updated_at>" },
-  "scope_type": "realm",
-  "key": "vela.run_retention_days",
-  "value": 180,
-  "reason": "<why the retention changes>"
-}
-```
-{% endcode %}
-
-Use `"scope_type": "global"` from the platform scope to set the value every realm falls back to.
-{% endtab %}
-{% endtabs %}
-
-Every write is audited as `setting.scoped.set`.
-
-## Return a realm to the inherited value
-
-{% tabs %}
-{% tab title="Console" %}
-1. In **Configuration → Vela**, select the override's row in **Saved overrides**.
-2. In the override's sheet, select **Reset to inherited value**.
-3. In **Reset scoped value**, check the **Reviewed override**, enter a **Reason (optional)**, and select **Reset reviewed override**.
-
-The realm then uses the global override, or the default when no global override exists.
-{% endtab %}
-{% tab title="API" %}
-Send `DELETE /api/v1/settings/scoped` with a new `request_id`, `expected` set to the present row, and the `scope_type` and `key`.
-{% endtab %}
-{% endtabs %}
-
-Every reset is audited as `setting.scoped.reset`.
-
-## When the change applies
-
-| Setting | Applies |
+| To | You need |
 | --- | --- |
-| The three admission limits | To the next question in the realm, on every Control Plane process |
-| `vela.run_retention_days` | At the next sweep of the Smart LLM health worker, which removes runs older than the window in bounded batches |
+| See the Vela settings | `settings:read` (**Settings Read**) |
+| Change a value for your realm | `settings:update` (**Settings Update**) in the realm |
+| Change the platform value, or another realm's value from Platform administration | `settings:update` in Platform administration, plus the permissions to read realms and change settings across realms |
 
-{% hint style="warning" %}
-Lowering `vela.run_retention_days` permanently removes run records older than the new window at the next sweep. They cannot be restored.
-{% endhint %}
+## If something goes wrong
 
-## Related
+| You see | Why | What to do |
+| --- | --- | --- |
+| No **Vela limits** section | The License does not include Vela | Check the License in **Licensing** |
+| **Settings read access is required in this scope.** | You do not hold `settings:read` here | Ask for a role that holds it |
+| No **Set scoped value** button, and rows open nothing | You do not hold `settings:update` | Ask for a role that holds it |
+| **Set scoped value did not open** with a reason | The setting cannot be changed from where you are, for example a platform value from a realm | Follow the reason, for example switch to Platform administration |
+| **The override changed. Review the current target again.** | Someone changed the value after you reviewed it | Select **Review target** again |
+| People still reach a limit you raised | The realm has a value of its own that takes the place of the platform value | Check **From** in the realm's **Tenant settings** |
 
-* [Model pools and admission](../concepts/model-pools-and-admission.md)
-* [Limits](../reference/limits.md)
-* [Audit Vela runs in a realm](audit-vela-runs.md)
+## Next steps
+
+- [Model pools and admission](../concepts/model-pools-and-admission.md)
+- [Audit Vela runs](audit-vela-runs.md)
+- [Limits](../reference/limits.md)

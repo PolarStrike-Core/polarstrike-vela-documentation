@@ -1,79 +1,61 @@
 ---
-description: "Understand how Vela picks a model from your realm's Smart LLM Pool and which admission limits a question passes before it runs."
-tags: [Vela, Concepts, Smart LLM Pools, Rate limits]
+description: "The checks a question passes before Vela calls a model, the ask limits that protect a realm, and how Vela picks a model from the pool your realm assigned to it."
+tags: [Vela, Smart LLM Pools, Limits]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Model pools and admission
 
-Before a question reaches a model, the Control Plane admits it and resolves a model for it. Admission protects the realm and the provider from too many questions at once. Resolution picks a healthy model from the Smart LLM Pool your realm assigned to Vela. This page explains both, in the order they run.
+Before a question reaches a model, the Control Plane checks it and finds a model for it. The checks keep one person, or one busy realm, from flooding the model provider. The model comes from the Smart LLM Pool your realm assigned to Vela. A question that fails one of the first four checks is refused at once: no model is called and no run is recorded. A question that passes them is recorded as a run whatever happens next, so a realm without a usable pool shows **Failed** runs in **Run history**.
 
 ## The checks, in order
 
-<figure><picture><source srcset="../.gitbook/assets/vela-admission-dark.svg" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-admission.svg" alt="Six checks in order: access by license and permission, the request size and selected realm, asks in flight per person, asks per minute per person, asks per minute per realm, and the model pool, each with the error code it returns"></picture><figcaption><p>A question that fails a check is refused with that check's code, and no model is called.</p></figcaption></figure>
+1. **Access.** The License includes Vela and you hold `vela:use` in the realm.
+2. **The question.** It is not empty and not longer than 4,000 characters, the pages and earlier turns that go with it fit their limits, and you work in a realm.
+3. **Running now.** You have fewer questions running at once than the realm allows.
+4. **Per minute.** You have asked fewer questions this minute than the realm allows one person, and everyone in the realm together has asked fewer than the realm allows in total.
+5. **Model pool.** The realm has assigned a pool to Vela and a model in it is available.
 
-1. **Access.** The deployment licenses the `vela` feature and you hold `vela:use`.
-2. **Request.** The question is not empty and is at most 16,000 bytes, the page context and the earlier turns are within their bounds, and your session has a selected realm. See [Limits](../reference/limits.md#per-question).
-3. **Asks in flight.** You have fewer questions running than your limit.
-4. **Asks per minute, per person.** You have asked fewer questions this clock minute than your limit.
-5. **Asks per minute, per realm.** Everyone in the realm together has asked fewer questions this clock minute than the realm limit.
-6. **Model pool.** The realm has an assigned pool with an eligible model.
+Checks 3 and 4 are counted for the whole deployment, so several Control Planes behind one address share one count. A question that is refused because too many are running does not count against your per-minute limit, and your own limit is checked before the realm's, so one busy person does not use up the realm's share.
 
-## Admission limits
+## The ask limits
 
-| Setting | Label | Default | Range | Refusal |
-| --- | --- | --- | --- | --- |
-| `vela.asks_in_flight_per_person` | Vela asks in flight per person | 2 | 1 to 16 | `VELA_ASK_CONCURRENCY_LIMITED` |
-| `vela.asks_per_person_per_minute` | Vela asks per person per minute | 20 | 1 to 600 | `VELA_ASK_RATE_LIMITED` |
-| `vela.asks_per_realm_per_minute` | Vela asks per realm per minute | 120 | 1 to 10,000 | `VELA_ASK_REALM_RATE_LIMITED` |
+| Setting in **Vela limits** | Default | Range | When it is reached, Vela says |
+| --- | --- | --- | --- |
+| **Vela asks in flight per person** | 2 | 1 to 16 | **You already have 2 Vela questions running, the most this realm allows at once. Wait for one to finish, then ask again.** |
+| **Vela asks per person per minute** | 20 | 1 to 600 | **You asked Vela 20 questions this minute, the most this realm allows per person. Ask again in 42 seconds.** |
+| **Vela asks per realm per minute** | 120 | 1 to 10,000 | **Everyone in this realm together asked Vela 120 questions this minute, the realm's limit. Ask again in 42 seconds.** |
 
-Each refusal is an HTTP 429 with `Retry-After: 60` and a message that names the limit, the realm's value and when to ask again:
+The numbers in each message are your realm's values and the seconds left in the current minute. A minute is a clock minute, so the count starts again on the minute. A question that is running frees its place when it ends for any reason, answered, failed or stopped. A change to a limit applies to the next question. A value outside the range is brought inside it, so no value turns a limit off. See [Change Vela limits](../administration/change-ask-limits.md).
 
-| Refusal | Message |
-| --- | --- |
-| `VELA_ASK_CONCURRENCY_LIMITED` | `You already have 2 Vela questions running, the most this realm allows at once. Wait for one to finish, then ask again.` |
-| `VELA_ASK_RATE_LIMITED` | `You asked Vela 20 questions this minute, the most this realm allows per person. Ask again in <seconds> seconds.` |
-| `VELA_ASK_REALM_RATE_LIMITED` | `Everyone in this realm together asked Vela 120 questions this minute, the realm's limit. Ask again in <seconds> seconds.` |
+## How Vela finds a model
 
-The numbers in each message are the realm's limits, shown here at their defaults, and the seconds left in the current clock minute. The chat shows the message after its code. See [Troubleshoot Vela](../troubleshooting.md#vela-says-you-asked-too-many-questions).
+Vela is listed as the consumer **Vela** on the **Assignments** tab of **Smart LLM Pools** and in **Vela models** in **Tenant settings**. Its assignment names one pool and one role in that pool. For each question, the Control Plane:
 
-The Control Plane reads the limits from the realm's settings on every question, so a change applies to the next question. A stored value outside the range is clamped, so no value can switch a limit off.
+1. Reads the pool assigned to Vela in your realm. Without one, the question fails with **Vela has no model pool. Assign a published pool in Infrastructure, Smart LLM Pools, Assignments.**
+2. Uses the pool's published version. A disabled or archived pool, or a pool with no published version, cannot answer. Draft changes to a pool do not reach Vela until they are published.
+3. Picks a model in the assigned role that is healthy or degraded and meets the role's requirements, such as a host you run yourself or an allowed region. If one model fails, Vela can move to another in the same role.
+4. Fails with **Vela's assigned pool has no model it can use right now. Check provider health and pool members in Infrastructure, Smart LLM Pools.** when no model is available.
 
-The in-flight slot is taken first, so a question refused for concurrency spends none of your per-minute budget. Your own rate is checked before the realm's, so one person over their limit does not use up the realm's. The slot is released when the question ends for any reason: an answer, an error, a budget, a stopped question or a closed browser tab.
+A model provider that stops answering during a question ends it with **The model provider did not answer. Check that the provider host is running and reachable.**
 
-### Counted across every Control Plane process
+Each run records the model that answered. Read **Model** on the run, not the pool settings, to see which model answered a question. See [Review your Vela runs](../tasks/review-your-runs.md).
 
-Admission counts in PostgreSQL, the database every Control Plane process shares, so the limits hold for the whole deployment. Several Control Plane processes behind a load balancer admit the configured rate together, not that rate per process.
+## Vela and Polaris
 
-* Per-minute counts live in `vela_ask_windows`, one row per realm, person or realm total, and clock minute on the database's clock.
-* Each question in flight holds a row in `vela_ask_slots`. The row is deleted when the question ends. If a process stops while it holds a slot, the slot expires on its own after 240 seconds: the run's 180-second wall clock plus a margin for recording the run.
-* The Smart LLM health worker removes closed minute windows and expired slots on each sweep.
+Only Vela and Polaris use models in this product, and each has its own assignment. Assigning a pool to Polaris does not give Vela a model, and the reverse. See [Vela across products](../vela-across-products.md).
 
-To change these limits, see [Change Vela ask limits and run retention](../administration/change-ask-limits.md).
+## If something goes wrong
 
-## How Vela resolves a model
+| You see | Why | What to do |
+| --- | --- | --- |
+| **You asked Vela 20 questions this minute, the most this realm allows per person. Ask again in 42 seconds.** | You reached your per-minute limit | Wait the seconds it names |
+| **Vela has no model pool. Assign a published pool in Infrastructure, Smart LLM Pools, Assignments.** | The realm has no pool assigned to Vela | See [Assign a model pool to Vela](../administration/assign-a-model-pool.md) |
+| **Vela's assigned pool has no model it can use right now. Check provider health and pool members in Infrastructure, Smart LLM Pools.** | Every model in the assigned role is down, or none meets the role's requirements | Check provider health and the pool's members in **Smart LLM Pools** |
 
-Vela appears on the **Assignments** tab of **Smart LLM Pools** as the consumer **Vela**, key `vela`, described as **The platform conversation assistant.** Its default role is `conversation`. An assignment names one pool and one chat role from that pool's published version.
+## Next steps
 
-For each question, the Control Plane:
-
-1. Reads the realm's Vela assignment. Without one, the question fails with `LLM_POOL_NOT_ASSIGNED`.
-2. Checks the pool. A disabled or archived pool fails with `CONFLICT` and `Smart LLM Pool is disabled or archived.` A pool with no published version fails with `CONFLICT` and `Smart LLM Pool has no published version.`
-3. Selects a member in the assigned role from the published version. A member is eligible when its host and model are healthy or degraded, its circuit breaker is not open, and it meets its own and the role's requirements, such as **Require a local host** or **Allowed regions**. Failover to another eligible member is allowed.
-4. Fails with `LLM_POOL_UNAVAILABLE` when no member is eligible.
-
-Draft changes to a pool do not affect Vela until they are published. A provider error during a turn ends the run with `ASSISTANT_LLM_UNAVAILABLE`.
-
-Each run records the pool, the published version, the model endpoint, and the model name that the provider reported for the final turn. Use the run record, not the pool settings, to see which model answered. See [Run record fields](../reference/run-record.md).
-
-## Vela and the other assistants
-
-The **Assignments** tab also lists **Query and alert assistants**, key `assistant`, for StrikeQL query assistance and alert triage. It is a separate consumer with its own assignment. Assigning a pool to it does not give Vela a model, and the reverse.
-
-## Related
-
-* [Assign a model pool to Vela](../administration/assign-a-model-pool.md)
-* [Change Vela ask limits and run retention](../administration/change-ask-limits.md)
-* [Error codes](../reference/error-codes.md)
-* [How Vela answers](how-vela-answers.md)
+- [Assign a model pool to Vela](../administration/assign-a-model-pool.md)
+- [Change Vela limits](../administration/change-ask-limits.md)
+- [Limits](../reference/limits.md)

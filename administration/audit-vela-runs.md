@@ -1,128 +1,76 @@
 ---
-description: "Read every Vela run in a realm, one person's runs, or one run in full, on the Vela Audit page or through the Vela audit API, and find the related audit records."
-tags: [Vela, Administration, Audit, API]
+description: "Review every question asked of Vela in a realm on the Vela Audit page: who asked, what Vela answered, the tools it called, the records it cited and what it cost."
+tags: [Vela, Audit, Runs, Administration]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
-# Audit Vela runs in a realm
+# Audit Vela runs
 
-Every admitted Vela question leaves a run record in its realm: the question, the answer or the error, each tool call, the citations, the staged proposals, the model and the cost. A holder of `vela:runs:read` reads every run in the realm on the Management **Vela Audit** page or through the Vela audit API. Each person also sees their own runs in **Run history** on the Ask Vela page.
+**Vela Audit** lists every question anyone asked Vela in the realm, as the Control Plane recorded it: who asked, the question and the answer, the tools Vela called, the records it cited, the changes it staged and the tokens it used. Use it to check how Vela is used, to follow up an answer someone acted on, or to see why questions fail.
 
-## Before you begin
+## Open Vela Audit
 
-* You hold `vela:runs:read` (**Vela: read run history**) in the realm. The `auditor`, `realm_owner` and `super_admin` roles hold it. See [Give people access to Vela](give-access.md).
-* To see names in **Asked by** and to filter by person, you also hold `users:read`. See [Permissions](../reference/permissions.md#identity-permission-that-vela-audit-uses).
-* For the API, you can send authenticated requests to the Control Plane. See [API endpoints](../reference/api-endpoints.md).
-* You know what a run record holds. See [Run record fields](../reference/run-record.md).
+<figure><picture><source srcset="../.gitbook/assets/vela-audit-runs-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-audit-runs.webp" alt="The Vela Audit page with the search field, the Asked by filter and every run in the realm with who asked, the question, the outcome, tool calls, tokens and model"></picture><figcaption><p>Vela Audit</p></figcaption></figure>
 
-Reading runs is not gated by the license, so runs stay auditable after a license lapses.
+Open **Vela Audit** under **Administration** in **Management**. The runs are newest first.
 
-## List the runs
+1. **Search questions** finds runs whose question contains your words, ignoring case.
+2. **Asked by** shows only the runs of the people you choose.
+3. **Take me to the Indexers page.** is one person's question. Each row shows when it was asked, who asked, the question, how it ended, the tool calls, the tokens and the model. Select a row to open the run.
+4. **Failed** marks a run that ended without an answer. Open it to read why in **Error and limits**. A failed run that never reached a model shows no tokens and **None** as its model.
 
-{% tabs %}
-{% tab title="Console" %}
-1. In Management, open **Vela Audit** in the **Administration** navigation group. The page lists every question asked of Vela in this realm, newest first.
-2. Narrow the list:
-   * Type in **Search questions** to list runs whose question contains the text, ignoring case, up to 200 characters.
-   * Choose a person in the **Asked by** filter to list only their runs.
-   * Select the **Asked** column header to switch between newest first and oldest first. Sorting requests a fresh page from the Control Plane.
-3. Choose 25, 50 or 100 in **Rows per page**, and move with **First page**, **Previous page** and **Next page**. The list has no total count: each page comes from the Control Plane in order.
-
-| Column | Shows |
-| --- | --- |
-| **Asked** | When the question was asked; its arrow shows the current sort direction. |
-| **Asked by** | The person's name when readable, otherwise **Another user** |
-| **Question** | The first 240 characters of the question |
-| **Outcome** | **Answered**, **Failed** or **Cancelled**. The tooltip on **Cancelled** reads **The person stopped this question or their connection closed before Vela answered.** |
-| **Tool calls** | How many tool calls the run made or had refused |
-| **Tokens** | Prompt plus completion tokens across every turn |
-| **Model** | The model the provider reported, or **None** |
-
-Without `vela:runs:read`, the page shows **Reading Vela runs requires the vela:runs:read permission in this realm.** Without `users:read`, the **Asked by** filter is disabled with **Listing people requires users:read. Open a run to show only its person's runs.**
-
-{% endtab %}
-{% tab title="API" %}
-{% code title="Newest runs in your realm" %}
-```http
-GET /api/v1/vela/audit/runs?limit=50
-```
-{% endcode %}
-
-| Parameter | Values |
-| --- | --- |
-| `limit` | 1 to 200. Default 50. |
-| `sort` | `asked_desc` (newest first, the default) or `asked_asc` (oldest first) |
-| `search` | Text to find in the question, ignoring case. At most 200 characters, no control characters. `%`, `_` and `\` match themselves. |
-| `user_id` | One person's runs only |
-| `cursor` | The `next_cursor` of the previous page, sent with the same `sort` |
-
-Each item is a run summary: `id`, `user_id`, `status`, `question`, `error_code`, `limit_hit`, `model`, `steps`, `tool_call_count`, `proposal_count`, `prompt_tokens`, `completion_tokens`, `started_at` and `duration_ms`. The page's `next_cursor` is absent on the last page.
-
-{% code title="One person's questions that mention a case, oldest first" %}
-```http
-GET /api/v1/vela/audit/runs?user_id=<user id>&sort=asked_asc&search=case
-```
-{% endcode %}
-{% endtab %}
-{% endtabs %}
+**Outcome** reads **Answered**, **Failed** or **Cancelled**; choose outcomes in the column's filter to see only those. Select **Asked** to switch between newest first and oldest first. The table moves a page at a time.
 
 ## Read one run
 
-{% tabs %}
-{% tab title="Console" %}
-1. Select a row. The **Vela run** sheet opens, with **Asked** and the time of the question under its title.
-2. Read the **Run**, **Question**, **Answer**, **Tool calls**, **Citations**, **Staged proposals**, **Usage** and **Run limits** sections. A recorded error or reached budget adds **Error and limits**. A run without an answer says so explicitly.
-3. To see everything this person asked, select **Show only this person's runs** in the footer. The list filters to them and the sheet closes. The button is absent when the list already shows only that person. Select **Close** to return to the list as it was.
-{% endtab %}
-{% tab title="API" %}
-{% code title="One run in full" %}
-```http
-GET /api/v1/vela/audit/runs/<run id>
-```
-{% endcode %}
+<figure><picture><source srcset="../.gitbook/assets/vela-audit-run-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-audit-run.webp" alt="One run in Vela Audit with who asked it, when, the outcome, the question and the answer, and the button to show only this person's runs"></picture><figcaption><p>One run in Vela Audit</p></figcaption></figure>
 
-The response holds the whole run record, including the answer, every tool call, the citations, the proposals and the limits the run ran under. A run outside your realm reads as not found.
-{% endtab %}
-{% endtabs %}
+1. **Asked by** names the person who asked, beside the outcome, when it was asked and completed, how long it took and the model.
+2. **Question** and **Answer** are what the person sent and what Vela answered. Below them are the tool calls, the records cited, the staged changes, the tokens and the limits, as in the person's own run history. See [Review your Vela runs](../tasks/review-your-runs.md#see-what-vela-did).
+3. **Show only this person's runs** closes the run and filters the table to the person who asked it. It works even when you cannot list the realm's people.
 
-A cancelled run keeps what it did before it stopped. See [Run record fields](../reference/run-record.md).
+## What a run tells you
 
-## Change the Vela limits
-
-Open **Configuration → Vela** in Management. The section appears when the platform license includes Vela and your platform permissions include reading licenses and settings. Audit history remains permission-gated independently of this settings section. See [Change Vela ask limits and run retention](change-ask-limits.md).
-
-## Follow a run into other records
-
-| To see | Look in |
+| You want to know | Look at |
 | --- | --- |
-| What a staged Atlas proposal became | The request in the shared **Approvals** inbox, and the audit trail for the case: `case.vela_proposal.approved`, `case.vela_proposal.rejected` or `case.vela_proposal.withdrawn` |
-| Who changed an admission limit or the retention | The settings audit actions `setting.scoped.set` and `setting.scoped.reset` |
-| Who changed the pool Vela uses, its assignment, or a provider host or model endpoint behind it | Core's audit trail, recorded as the signed-in person in the same transaction as the change: the `llm_pool.*`, `llm_consumer.*`, `llm_host.*` and `llm_model.*` actions listed in [Assign a model pool to Vela](assign-a-model-pool.md#every-change-is-audited) |
-| Which model answered | The run's `model`, `pool_id`, `pool_version` and `model_endpoint_id` |
+| Whether Vela answered from records or from the model alone | **Citations**: a run with no citation answered as general guidance |
+| What Vela read to answer | **Tool calls**: which tools ran, in which step, and whether any were refused or cut short |
+| Whether a change was staged | **Staged proposals**, then the request in **Approvals** |
+| Why a question failed | **Error and limits** on the run. See [Error codes](../reference/error-codes.md). |
+| What a realm spends | **Tokens** on each row, and **Usage** on the run |
 
-{% hint style="info" %}
-A tool call records a SHA-256 digest of its arguments, not the arguments. Two calls with the same digest sent the same arguments. Compare digests to find repeated calls without exposing record content.
+A run never shows what the tools returned or what a tool call asked for, only that the call happened and how it went. Conversations are not part of Vela Audit: they belong to the person who had them.
+
+## How long runs are kept
+
+Runs are kept for the realm's retention, 90 days unless changed, and a realm keeps at most its newest 50,000 runs. A person deleting a conversation does not remove its runs. See [Change Vela limits](change-ask-limits.md).
+
+## Who can do what
+
+| To | You need |
+| --- | --- |
+| Read every run in the realm | `vela:runs:read` (**Vela: read run history**) |
+| See names in **Asked by** and use the **Asked by** filter | `users:read` (**Users Read**) as well |
+| Read your own runs only | Nothing more. See [Review your Vela runs](../tasks/review-your-runs.md). |
+
+{% hint style="warning" %}
+Runs hold the questions people asked and Vela's answers, which can quote record content. Grant `vela:runs:read` only to people who audit Vela.
 {% endhint %}
 
-## When a request is refused
+## If something goes wrong
 
-| Response | Cause |
-| --- | --- |
-| 400 **The run history cursor belongs to a different sort order. Start again from the first page.** | The cursor was written under the other `sort` |
-| 400 **The run history cursor is not valid. Start again from the first page.** | The cursor is malformed |
-| 400 **Search the question with at most 200 characters and no control characters** | The `search` text is too long or has control characters |
-| 403 | You do not hold `vela:runs:read` |
-| 404 | No run with this ID in your realm |
+| You see | Why | What to do |
+| --- | --- | --- |
+| **Reading Vela runs requires the vela:runs:read permission in this realm.** | You do not hold `vela:runs:read` here | Ask for a role that holds it. See [Give people access to Vela](give-access.md). |
+| **Another user** in **Asked by**, and the filter says **Listing people requires users:read. Open a run to show only its person's runs.** | You do not hold `users:read` | Open a run and select **Show only this person's runs**, or ask for `users:read` |
+| **No Vela runs in this realm yet** | Nobody asked Vela in this realm within the retention | Nothing to do |
+| **No runs by this person** | The person asked nothing within the retention | Select **Show everyone** |
+| **No runs match this search** | No question contains these words | Select **Clear search** |
+| Runs of another realm are missing | Vela Audit shows the realm you work in | Choose that realm in the top bar |
 
-{% hint style="danger" %}
-The runs on this page include every person's questions and Vela's answers, with record content quoted in them. Grant `vela:runs:read` only to people who audit Vela.
-{% endhint %}
+## Next steps
 
-## Related
-
-* [Run record fields](../reference/run-record.md)
-* [Review your Vela runs](../tasks/review-your-runs.md)
-* [Change Vela ask limits and run retention](change-ask-limits.md)
-* [Privacy and data boundaries](../concepts/privacy-and-data-boundaries.md)
-* [API endpoints](../reference/api-endpoints.md)
+- [Give people access to Vela](give-access.md)
+- [Error codes](../reference/error-codes.md)
+- [Privacy and data boundaries](../concepts/privacy-and-data-boundaries.md)

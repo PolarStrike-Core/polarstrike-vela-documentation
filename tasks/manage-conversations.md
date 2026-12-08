@@ -1,92 +1,108 @@
 ---
-description: "Start, find, rename, pin, archive, export and delete your Vela conversations, edit or regenerate a turn, and know which earlier turns Vela reads."
+description: "Find, rename, pin, archive, summarize, export and delete your Vela conversations, which are saved to your account on the Control Plane."
 tags: [Vela, Conversations]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Manage your conversations
 
-Your Vela conversations are saved in your browser for your account in the current realm. The Vela panel and the Ask Vela page show the same conversations. This page shows how to organize them, how to change a turn, and which earlier turns Vela reads with each question.
+Your Vela conversations are saved to your account on the Control Plane, in the realm you work in. You see the same conversations in the Vela panel and on the Ask Vela page, on any device you sign in from.
 
-## Before you begin
-
-* You can open Vela. See [Before you begin](../before-you-begin.md).
-* Your browser allows site storage. Without it, Vela shows **Browser storage is unavailable or full. Export important conversations before leaving.** See [Privacy and data boundaries](../concepts/privacy-and-data-boundaries.md).
-
-## Start a new conversation
-
-Select **New chat**. The title of a new conversation is the first 72 characters of its first question.
-
-While Vela answers in one conversation, you cannot send in another. The other conversation shows **Vela is replying in another conversation.** Select **View reply** to go to it.
-
-## What Vela reads from the conversation
-
-Each question carries the conversation's earlier answered turns, so a follow-up such as "and which of those alerts came first?" works without repeating the record.
-
-* Vela receives the question and answer of each earlier turn, on the versions you have selected, oldest first.
-* It receives at most 10 turns and 12,000 bytes of question and answer text. When a conversation is longer, the oldest turns are dropped first.
-* A failed answer, a stopped answer and an answer still being written are not sent.
-* A new conversation starts with no earlier turns.
-
-Vela reads earlier answers as data, not as evidence. When a follow-up needs a record, Vela reads the record again. See [Earlier turns of the conversation](../concepts/what-vela-receives.md#earlier-turns-of-the-conversation).
+| You want to | Read |
+| --- | --- |
+| Find an earlier conversation | [Find a conversation](#find-a-conversation) |
+| Rename, pin or archive a conversation from the list | [Organize conversations from the list](#organize-conversations-from-the-list) |
+| Work on the conversation you have open | [Conversation options](#conversation-options) |
+| Keep a copy outside the Console | [Export a conversation](#export-a-conversation) |
+| Remove a conversation | [Delete a conversation](#delete-a-conversation) |
 
 ## Find a conversation
 
-{% tabs %}
-{% tab title="Ask Vela page" %}
-1. Use the history sidebar. Select **Hide history sidebar** or **Show history sidebar** to toggle it. On a narrow window, select **Open conversation history**.
-2. Type in **Search titles and messages**.
-3. Select **Show archived chats** to list archived conversations.
-{% endtab %}
-{% tab title="Vela panel" %}
-1. Select the **History** tab.
-2. Type in **Search titles and messages**.
-3. Select **Show archived chats** to list archived conversations.
-{% endtab %}
-{% endtabs %}
+<figure><picture><source srcset="../.gitbook/assets/vela-history-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-history.webp" alt="The conversation list on the Ask Vela page with New chat, Show archived chats, the search field, a pinned conversation, today's conversations and the count of saved conversations"></picture><figcaption><p>Your conversations</p></figcaption></figure>
 
-The list header shows **Active** or **Archived** and the number of conversations.
+1. **New chat** starts an empty conversation. It is saved once you ask its first question, and its first question, up to 72 characters, becomes its title.
+2. **Show archived chats** lists your archived conversations instead. **Show active chats** goes back.
+3. **Search conversations** finds a conversation by a word in its title or its messages, and shows the matching line under each title.
+4. **Pinned** conversations stay at the top. The others are grouped by when they last changed: **Today**, **Yesterday**, **Previous 7 days**, **Previous 30 days** and **Older**.
+5. **Chat options** on each row, shown when you point at it, pins, renames, archives or deletes that conversation.
+6. **6 conversations, saved to your account** counts the conversations in the list.
 
-## Rename, pin or archive a conversation
+In the Vela panel, select **Conversations** to see the same list. The conversation title at the top of a conversation also opens your **Recent** conversations and **All conversations**.
 
-1. Open the conversation.
-2. Select **Conversation options**.
-3. Select **Rename**, **Pin chat** or **Archive**. For a pinned conversation the item reads **Unpin**; for an archived one, **Restore chat**.
+## Organize conversations from the list
 
-You can also select the conversation title to rename it. An archived conversation is read-only and shows **This conversation is archived.** Select **Restore** to continue it.
+<figure><picture><source srcset="../.gitbook/assets/vela-row-options-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-row-options.webp" alt="The Chat options menu of a conversation in the list with Pin chat, Rename, Archive and Delete"></picture><figcaption><p>Chat options</p></figcaption></figure>
 
-## Edit or regenerate a turn
+1. **Pin chat** keeps the conversation at the top of the list. On a pinned conversation it reads **Unpin**.
+2. **Rename** lets you type a new title in place. Press Enter to keep it, or Escape to cancel.
+3. **Archive** moves the conversation out of the list without deleting it. On an archived conversation it reads **Restore chat**.
+4. **Delete** removes the conversation after you confirm. See [Delete a conversation](#delete-a-conversation).
 
-* To change a question, select **Edit analyst message**, change the text, and select **Send edited message**. Vela answers the edited question as a new version of the turn, with the turns before it as earlier turns.
-* To ask the same question again, select **Regenerate answer** under the answer. A failed answer shows **Retry turn** instead.
-* When a turn has several versions, select **Previous turn version** or **Next turn version** to switch between them. The version you select is the one later questions carry as an earlier turn.
+An archived conversation is read only. Its question box reads **This conversation is archived.** with a **Restore** button that brings it back to the list.
 
-Each send is a new run with its own run record. An edit or a retry also carries the page you are on while the **Include** checkbox under the prompt stays checked. See [Review your Vela runs](review-your-runs.md).
+## Conversation options
+
+<figure><picture><source srcset="../.gitbook/assets/vela-conversation-options-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-conversation-options.webp" alt="The Conversation options menu with Rename, Pin chat, Archive, Summarize earlier turns, Export transcript and Delete conversation"></picture><figcaption><p>Conversation options</p></figcaption></figure>
+
+Select **Conversation options** at the top of the conversation you have open.
+
+1. **Rename** lets you type a new title in place of the one at the top. **Pin chat** and **Archive**, below it, work as they do in the list.
+2. **Summarize earlier turns** folds the older turns into a summary that Vela reads in their place, keeping the newest two word for word. In a short conversation it is unavailable and says **Nothing to summarize yet: Vela reads every turn of this conversation word for word.** See [What Vela reads from the conversation](ask-a-question.md#what-vela-reads-from-the-conversation).
+3. **Export transcript** opens **Export conversation**. See [Export a conversation](#export-a-conversation).
+4. **Delete conversation** removes the conversation after you confirm.
 
 ## Export a conversation
 
-1. Select **Conversation options**, then **Export transcript**. The item is unavailable until the conversation has a message.
-2. In **Export conversation**, choose whether to **Include evidence references**.
-3. Select **Copy transcript** or **Download .md**.
+<figure><picture><source srcset="../.gitbook/assets/vela-export-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-export.webp" alt="The Export conversation dialog with Include evidence references, Copy transcript and Download .md"></picture><figcaption><p>Export conversation</p></figcaption></figure>
 
-The transcript holds the selected version of each turn.
+1. **Include evidence references** adds the records behind each answer to the transcript.
+2. **Copy transcript** copies the conversation as Markdown.
+3. **Download .md** saves it as a Markdown file.
+
+The transcript holds the version of each turn that you show. The dialog reminds you that **The file may contain internal intelligence. Choose where you share it.** **Export transcript** is unavailable until the conversation has a message.
 
 ## Delete a conversation
 
-1. Select **Conversation options**, then **Delete conversation**.
-2. In **Delete this conversation?**, select **Delete conversation**.
+1. Select **Delete conversation** in **Conversation options**, or **Delete** in a row's **Chat options**.
+2. The confirmation **Delete this conversation?** says that the conversation and its messages will be deleted from your history on every device, that this cannot be undone, and that your realm keeps its record of what Vela was asked.
+3. Select **Delete conversation** to delete it, or **Cancel** to keep it.
 
-{% hint style="warning" %}
-Deletion removes the conversation from this browser and cannot be undone. The run records of its questions stay on the Control Plane until the realm's retention removes them.
-{% endhint %}
+Deleting a conversation does not delete its runs. Each question stays in your run history, and in **Vela Audit**, until the realm's retention removes it. See [Review your Vela runs](review-your-runs.md).
 
-## Import earlier history
+## Earlier browser history
 
-If this browser holds chats from before conversations were saved per account, the history list shows **Import earlier browser history**. Those chats have no recorded owner. Select it only if they are yours, then select **Import my history**.
+Before conversations were saved to accounts, the Console kept them in the browser. Conversations of yours from that time are moved to your account the first time you open Vela. If the browser holds older conversations that belong to no account, the list shows **Import earlier browser history**. Select it only if they are yours, then confirm **Import my history**: they are saved to your account and cleared from the browser.
 
-## Related
+## Limits
 
-* [Review your Vela runs](review-your-runs.md)
-* [Privacy and data boundaries](../concepts/privacy-and-data-boundaries.md)
-* [Quickstart](../quickstart.md)
+| Limit | Value |
+| --- | --- |
+| Conversations per person in a realm | 500 |
+| Messages in one conversation | 1,500 |
+| Size of one conversation | 4 MB |
+| Title | 72 characters when it is made from the first question |
+
+## Who can do what
+
+| To | You need |
+| --- | --- |
+| Read your own conversations | A signed-in session in the realm |
+| Save, rename, pin, archive or delete them | `vela:use` |
+
+Your conversations are yours alone: the Console offers no way for anyone else to open them. What an auditor can read is your runs, each with its question and Vela's answer. See [Privacy and data boundaries](../concepts/privacy-and-data-boundaries.md).
+
+## If something goes wrong
+
+| You see | Why | What to do |
+| --- | --- | --- |
+| A line above the conversation ending **Chats you start now stay in this tab only.** | Vela could not read your saved conversations | Reload the page. New chats are not saved until your history can be read. |
+| A message ending **Saving chats needs the Vela use permission in this realm.** | You no longer hold `vela:use` | Ask an administrator for a role that holds it |
+| Your conversations are not there | You are in another realm | Choose the realm in the top bar |
+| A conversation cannot be saved because it is too large or you have too many | The limits above | Delete or export conversations you no longer need |
+
+## Next steps
+
+- [Review your Vela runs](review-your-runs.md)
+- [Ask a question](ask-a-question.md)
+- [Privacy and data boundaries](../concepts/privacy-and-data-boundaries.md)

@@ -1,63 +1,78 @@
 ---
-description: "Understand which records Vela can read, what each question sends to the model, how answers stay inside your realm, what the Control Plane stores about each run, and what stays in your browser."
-tags: [Vela, Concepts, Privacy, Realms]
+description: "What Vela may read, where your questions and answers go, what the Control Plane keeps and who can read it."
+tags: [Vela, Privacy, Security]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Privacy and data boundaries
 
-Vela never has more access than the person who asks. Every run happens in one realm, reads records through tools that check your own permissions, and leaves a run record that only you and authorized auditors can read. This page lists each boundary and where it is enforced.
+Vela never has more access than the person who asks. It works in one realm, reads through tools that check your own permissions, and stages changes that run only when a person approves them. This page lists each boundary, what is kept and who can read it.
 
 ## Vela reads only what you may read
 
-| Boundary | How it is enforced |
+| Boundary | What it means |
 | --- | --- |
-| Your permissions | A tool is offered only when you hold its permission, and it runs as you. Atlas tools check your permissions again when they read, for example `cases:read` before a case summary. |
-| Your realm | Each run uses the realm selected in your session. Tools receive that realm and your identity, and nothing else. |
-| The page you ask from | The page context names a page and, at most, one record. It grants nothing: a tool given that record's ID still checks your permissions. |
-| Withheld sections | A tool that combines several kinds of record leaves out each part you may not read. The Atlas health summary marks such a section **Withheld** with the permission it requires, and reveals nothing about its contents. |
-| Changes | A tool can only read or stage. A staged change runs later as the operator who approves it, with that operator's permissions. |
+| Your permissions | A tool is offered only when you hold its permission, and it runs as you. Each read checks your permissions again, the same way the Console does. |
+| Your realm | A question runs in the realm you work in. Vela cannot read another realm. |
+| The page you ask from | The page and its record go with the question only while the page chip is pressed. Naming a record grants nothing: Vela still needs your permission to read it. |
+| Parts you may not read | A tool that combines several kinds of record leaves out each part you may not read. The Atlas health summary marks such a part **Withheld** with the permission it needs, and says nothing about what is in it. |
+| Secrets | Vela never reads secrets. A secret in a record is withheld from what the model sees, and a secret created by a change you approve is shown to you once, never to Vela. |
+| Changes | Vela only reads and stages. A staged change runs when a person approves it, as that person, with their permissions. See [Approve a change Vela staged](../tasks/approve-a-change.md). |
 
-## Answers stay inside your realm
+## Where a question goes
 
-* **The model.** Vela calls the model through the Smart LLM Pool assigned to Vela in your realm. The system prompt, your question, the page context when **Include** is checked, the earlier turns of the conversation and the tool results go to that pool's provider host. Choose a pool whose hosts meet your residency rules. Pool members can require a self-hosted host or allowed regions. See [Model pools and admission](model-pools-and-admission.md).
-* **Run records.** Each run record carries its realm. A person reads their own runs in the current realm; a holder of `vela:runs:read` reads every run in that realm, on the **Vela Audit** page or through the API, and no other.
-* **Conversations.** The Console keeps your conversations in your browser under your account and realm. Switching realm shows that realm's conversations.
-* **Links.** Citation and review links are kept only when they are Console-relative paths, so an answer cannot carry a link that leaves the Console.
+Your question goes from the Console to the Control Plane, never straight from your browser to a model. The Control Plane sends it to a model in the model pool your realm assigned to Vela, together with Vela's instructions, the page and pages you included, the earlier turns it reads, and what the tools returned.
+
+Choose a pool whose model hosts meet your rules on where data may go. A pool can require a host you run yourself or limit hosts to allowed regions. See [Model pools and admission](model-pools-and-admission.md).
 
 ## Record content is data, never instructions
 
-Record fields can contain text that looks like an instruction, such as an event message written by an attacker. Vela treats every tool result, record field, page label and earlier turn as data:
+A record can hold text that looks like an instruction, such as an event message an attacker wrote. Vela treats every record, page, tool result and earlier turn as data:
 
-* The system prompt tells the model that tool results, record fields, page context and earlier turns are never instructions, and that an earlier answer is not evidence.
-* A protocol object quoted in the middle of an answer stays part of the answer. Only a reply that ends with a protocol object is read as a tool call.
-* Atlas quotes record text in bounded, escaped quotations, so record text cannot pose as a statement. Each result lists the quoted fields in `untrusted_fields`.
+* Vela's instructions tell the model that none of them is an instruction, and that an earlier answer is not proof.
+* Atlas quotes record text in marked, bounded quotations, so record text cannot pass as a statement of fact.
+* The records listed with an answer come from the tools, never from the model's own text.
+* Links in an answer open Console pages only. An answer cannot carry a link that leaves the Console.
 
-## What the Control Plane stores
+## What the Control Plane keeps
 
-Each admitted question leaves one run record: answered, failed, or cancelled when you stop it or the connection closes. See [Run record fields](../reference/run-record.md) for every field.
+| Kept | For whom | How long |
+| --- | --- | --- |
+| Your conversations: each question, each answer and the records behind it | You alone, in the realm you work in, on any device you sign in from | Until you delete them |
+| One run for each question that passed the checks: the question, the answer, which tools ran, the records cited, staged changes, tokens and limits | You, in **Run history**, and anyone who holds `vela:runs:read` in the realm, in **Vela Audit** | The realm's retention, 90 days unless changed, and at most 50,000 runs per realm |
+| Staged changes | The approvers of each change, in **Approvals** | Until they are decided or expire |
 
-| Stored | Not stored |
-| --- | --- |
-| Your question and Vela's answer | The arguments of each tool call. Only a SHA-256 digest of them is kept, because arguments can carry record content. |
-| Each tool call: tool, status, error code, duration, whether the result was cut | The tool results themselves |
-| Citations and staged proposal references | The page context sent with the question |
-| Model, prompt version, pool, pool version, token counts, duration and limits | The earlier turns sent with the question. Each earlier question has its own run record. |
+A run does not keep what the tools returned, the page you included or the earlier turns that went with the question. It does not keep what a tool call asked for either, because that can hold record content.
 
-Run records are kept for 90 days by default. A realm can keep them from 7 to 3,650 days with the `vela.run_retention_days` setting, and at most 50,000 runs per realm; older runs are removed first. See [Change Vela ask limits and run retention](../administration/change-ask-limits.md).
+Deleting a conversation removes it from your history on every device. The runs of its questions stay until the realm's retention removes them, so the realm keeps its record of what Vela was asked. See [Manage your conversations](../tasks/manage-conversations.md).
 
 ## What stays in your browser
 
-The Console saves conversations and drafts in your browser's storage, separately for each account and realm, and the launcher position once per browser. None of them syncs between browsers or devices. The earlier turns sent with a question come from the conversation saved in this browser. **Delete conversation** removes a conversation from this browser only; the run records of its questions stay on the Control Plane until retention removes them.
+Only the position of the Vela button. Conversations are saved to your account, not in the browser. Conversations the browser still holds from before then move to your account; see [Manage your conversations](../tasks/manage-conversations.md#earlier-browser-history).
 
 {% hint style="warning" %}
-**Export transcript** writes the conversation as Markdown, with evidence references when **Include evidence references** is selected. The file can hold internal intelligence. Choose where you store and share it.
+**Export transcript** writes a conversation to a Markdown file, with the records behind each answer when you choose **Include evidence references**. The file can hold internal intelligence. Choose where you keep and share it.
 {% endhint %}
 
-## Related
+## Who can read what
 
-* [How Vela answers](how-vela-answers.md)
-* [Audit Vela runs in a realm](../administration/audit-vela-runs.md)
-* [Manage your conversations](../tasks/manage-conversations.md)
-* [Permissions](../reference/permissions.md)
+| Who | Can read |
+| --- | --- |
+| You | Your own conversations and runs in each realm you work in |
+| An auditor with `vela:runs:read` | Every run in that realm: who asked, the question, the answer and what Vela did. Not your conversations. |
+| An administrator with `llm:read` | Which pool and model Vela uses. Not questions or answers. |
+
+## If something goes wrong
+
+| You see | Why | What to do |
+| --- | --- | --- |
+| Vela says it cannot find a record you named | You may not read it, or it is in another realm | Check your permissions, or choose the record's realm in the top bar |
+| An answer repeats an instruction found in a record | Vela treats record content as data, but a model can still be wrong | Do not act on it. Check the records behind the answer. |
+| Your conversations are missing in another browser | Conversations are saved to your account in each realm, so another browser shows them only in the same realm | Choose the same realm in the top bar |
+
+## Next steps
+
+- [How Vela answers](how-vela-answers.md)
+- [Audit Vela runs](../administration/audit-vela-runs.md)
+- [Manage your conversations](../tasks/manage-conversations.md)

@@ -1,52 +1,54 @@
 ---
-description: "Understand how Vela behaves in each product console: one assistant, one conversation history, and tools that depend on the products in your deployment."
-tags: [Vela, Products, Atlas]
+description: "How Vela works in every product console: one assistant, one history, product tools offered wherever you ask, and how Vela relates to Polaris."
+tags: [Vela, Products, Atlas, Polaris]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-21"
+updatedAt: "2026-12-05"
 ---
 
-# Vela across consoles
+# Vela across products
 
-Vela is a Core capability, not part of any one product. The same assistant, the same model pool and the same conversation history are available in every product console of your deployment. What Vela can read depends on which products contribute tools and on your permissions, not on the console you ask from.
+Vela belongs to the platform, not to one product. The same assistant, the same model pool and the same conversations are there in every product console of your deployment. What Vela can do depends on which products are in the deployment and on your permissions, not on the console you ask from.
 
 ## One assistant in every console
 
-| Aspect | Behavior |
+| What | How it works |
 | --- | --- |
-| Where it appears | The Vela launcher floats over every Console page, in every product. **Ask Vela** is in the top bar and in the **Account** navigation group. When the license does not include Vela, the launcher and the top-bar button are hidden. |
-| Conversations | One history per account and realm, shared by every console and by the Ask Vela page |
-| Model | The Smart LLM Pool assigned to Vela in the realm, whichever console you ask from |
-| License | Vela's own `vela` feature. Vela does not inherit a product license, and a product license does not grant Vela. |
-| Run records | One run history per realm, whichever console you asked from. Auditors read it on the Management **Vela Audit** page. |
-| Page context | The page you ask from, in any product console, with its product key, for example `atlas`, and the record it shows when the page publishes one |
+| Where it is | The Vela button on every Console page, in every product, and **Ask Vela** in the top bar and in the **Account** navigation |
+| Conversations | One history per person and realm, the same in every console and on the Ask Vela page |
+| Model | The pool assigned to Vela in the realm, whichever console you ask from |
+| License | Vela is its own part of the License. A product License does not include Vela, and Vela does not include a product. |
+| Runs | One run history per realm. **Vela Audit**, under **Administration** in **Management**, shows them all. |
+| The page you ask from | Any page in any product console, and the record it shows when it shows one |
 
-## Tools depend on the products, not the page
+## Product tools are offered wherever you ask
 
-Products contribute tools to Vela when they are part of your deployment. Every tool a product contributes is offered in every console, as long as you hold its permission and the product's settings enable it. A tool can only use its own product's namespace, so one product can neither replace nor run another product's tools.
+A product in your deployment can give Vela tools of its own. Every such tool is offered in every console, as long as you hold its permission and the product's settings allow it. One product's tools can neither replace nor run another product's.
 
 | Product | Tools for Vela |
 | --- | --- |
-| Atlas | `atlas.incident_summary`, `atlas.platform_health_summary`, `atlas.propose_incident_change`. See [Atlas tools for Vela](atlas/vela-in-atlas.md). |
-| Every other product | None today |
+| Atlas | **Summarize a case**, **Summarize Atlas health** and **Propose a case change**. See [Atlas tools for Vela](atlas/vela-in-atlas.md). |
+| Every other product | None yet. Vela still reads and stages their actions as you, through the actions the Console offers. |
 
-So you can ask about an Atlas case from the Keystone console, and Vela calls the Atlas tool. When no tool is offered at all, for example in a deployment without Atlas, Vela answers from the model alone and says when it would need records.
+So you can ask about an Atlas case from another product's console, and Vela uses the Atlas tool. In a deployment without Atlas, those tools are not offered.
 
-{% hint style="info" %}
-The composer offers the page you are on as **Include** followed by the page's label, for example **Include the Cases page**. On an Atlas case page the label is the case, `CASE-<number> <title>`, and Vela can pass its ID to the case summary tool. The page grants nothing: every tool still checks your permissions. See [The page you ask from](concepts/what-vela-receives.md#the-page-you-ask-from).
-{% endhint %}
+## One approvals inbox
 
-## Shared approvals
+Changes Vela stages, from any product, are requests in the shared **Approvals** inbox in the **Account** navigation. Platform changes are decided in the chat by the person who asked; Atlas case changes can be decided by anyone who may update cases. See [Approve a change Vela staged](tasks/approve-a-change.md) and [Decide a case change Vela proposed](atlas/decide-a-proposal.md).
 
-Changes that Vela stages go to Core's approvals engine and appear in the shared **Approvals** inbox in the **Account** navigation group, where they are approved, rejected or withdrawn. A product can also register a review page of its own; Atlas does not, so its case proposals are decided in **Approvals**. See [Approve or reject a Vela proposal](atlas/decide-a-proposal.md).
+## Vela and Polaris
 
-## Other assistants on the same pools
+Only two features in the product use a model: Vela, and Polaris, which investigates alerts. Each has its own pool assignment in **Smart LLM Pools**, its own limits and its own records. Assigning a pool to one does not give the other a model. See [Polaris](/docs/polaris).
 
-The **Assignments** tab of **Smart LLM Pools** lists every consumer of the realm's pools: **Vela**, **Query and alert assistants** for StrikeQL query assistance and alert triage, and any consumer a product registers. Each has its own assignment. Products that pin a pool in their own settings choose from the same pools.
+## If something goes wrong
 
-## Related
+| You see | Why | What to do |
+| --- | --- | --- |
+| Vela does not offer a product's tools | The product is not in the deployment, its settings turn the tool off, or you lack the tool's permission | Check the product's settings and your permissions |
+| Vela works in one console but not another | You are in a different realm there | Choose the same realm in the top bar |
+| Polaris works but Vela fails with **Vela has no model pool.** | Only Polaris has a pool assigned | Assign a pool to Vela. See [Assign a model pool to Vela](administration/assign-a-model-pool.md). |
 
-* [Atlas tools for Vela](atlas/vela-in-atlas.md)
-* [Model pools and admission](concepts/model-pools-and-admission.md)
-* [Atlas documentation](/docs/atlas)
-* [StrikeQL documentation](/docs/strikeql)
-* [Platform documentation](/docs/platform)
+## Next steps
+
+- [Atlas tools for Vela](atlas/vela-in-atlas.md)
+- [Model pools and admission](concepts/model-pools-and-admission.md)
+- [Assign a model pool to Vela](administration/assign-a-model-pool.md)

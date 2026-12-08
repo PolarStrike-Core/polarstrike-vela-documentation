@@ -1,63 +1,79 @@
 ---
-description: "Decide who may ask Vela, who may manage its model pool and limits, and who may audit every run, and grant those permissions through roles."
-tags: [Vela, Administration, Permissions, Roles]
+description: "Choose which people may ask Vela, manage its model pool, change its limits and audit its runs, and grant those permissions through roles."
+tags: [Vela, Permissions, Roles, Administration]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Give people access to Vela
 
-Access to Vela comes from realm permissions, granted through roles. Asking is separate from managing the model pool, changing the ask limits and auditing other people's runs, so you can give each to different people.
+Access to Vela comes from permissions in a realm, granted through roles. Asking Vela is separate from managing its model, changing its limits and reading other people's runs, so you can give each to different people.
 
-## Before you begin
+## Find the Vela permissions
 
-* You can edit roles or role assignments in the realm. See the [Platform documentation](/docs/platform).
-* The deployment licenses Vela. See [A license that includes Vela](../before-you-begin.md#a-license-that-includes-vela).
-* You know the permission names. See [Permissions](../reference/permissions.md).
+<figure><picture><source srcset="../.gitbook/assets/vela-permissions-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-permissions.webp" alt="The Permissions list searched for vela, with vela:runs:read and vela:use"></picture><figcaption><p>The Vela permissions</p></figcaption></figure>
+
+Open **Permissions** under **Identity & Access** in **Management**.
+
+1. **Search permissions**: enter `vela` to list the Vela permissions. Each row shows the permission's **Domain**, its **Risk** and how many routes it governs.
+2. **vela:runs:read** (**Vela: read run history**) lets a person read every Vela run in the realm.
+3. **vela:use** (**Vela: use**) lets a person ask Vela.
+
+The model pool permissions, **llm:read** and **llm:manage**, are listed under the `llm` domain.
 
 ## Choose the permissions
 
 | Person | Grant | Lets them |
 | --- | --- | --- |
-| Analyst who asks Vela | `vela:use` (**Vela: use**) | Ask Vela from the launcher and the top-bar **Ask Vela** button, and see **Ask Vela** in the **Account** navigation group |
-| Administrator of the model pool | `llm:manage` (**Smart LLM pools: manage**) and `llm:read` (**Smart LLM pools: read**) | Build pools and change Vela's assignment |
-| Administrator of the ask limits | `settings:read` and `settings:update` | Change the Vela settings on **Scoped Settings**. See [Change Vela ask limits and run retention](change-ask-limits.md). |
-| Auditor of Vela | `vela:runs:read` (**Vela: read run history**), and `users:read` to see names | Read every Vela run in the realm on the **Vela Audit** page or through the API |
+| Someone who asks Vela | `vela:use` (**Vela: use**) | Open Vela from the Vela button and **Ask Vela**, keep conversations, and decide the changes Vela stages for them |
+| An administrator of Vela's model | `llm:read` (**Smart LLM pools: read**) and `llm:manage` (**Smart LLM pools: manage**) | See and change the pool Vela uses. See [Assign a model pool to Vela](assign-a-model-pool.md). |
+| An administrator of Vela's limits | `settings:read` (**Settings Read**) and `settings:update` (**Settings Update**) | Change **Vela limits**. See [Change Vela limits](change-ask-limits.md). |
+| An auditor of Vela | `vela:runs:read` (**Vela: read run history**), and `users:read` (**Users Read**) to see names | Read every run in the realm on **Vela Audit**. See [Audit Vela runs](audit-vela-runs.md). |
 
-Everyone can read their own runs without any of these permissions.
+Everyone can read their own runs without any of these.
 
-In a licensed deployment, a person without `vela:use` sees the launcher and the top-bar **Ask Vela** button disabled, with the tooltip **Asking Vela requires the vela:use permission (Vela: use) in this realm. Ask an administrator to grant it.**
-
-`vela:use` lets a person ask, and nothing more. What Vela can read for them depends on their other permissions, for example `cases:read` for Atlas case summaries. See [Atlas tools for Vela](../atlas/vela-in-atlas.md).
+`vela:use` lets a person ask, and nothing more. What Vela can read or stage for them depends on their other permissions, for example `cases:read` (**Cases Read**) for an Atlas case summary. See [Atlas tools for Vela](../atlas/vela-in-atlas.md).
 
 ## Built-in roles
 
-| Role | `vela:use` | `llm:read` | `llm:manage` | `vela:runs:read` |
+| Role | Vela: use | Smart LLM pools: read | Smart LLM pools: manage | Vela: read run history |
 | --- | --- | --- | --- | --- |
-| `super_admin` | Yes | Yes | Yes | Yes |
-| `realm_owner` | Yes | Yes | Yes | Yes |
-| `product_admin` (System Administrator) | Yes | Yes | Yes | No |
-| `security_admin` | Yes | Yes | No | No |
-| `security_analyst` | Yes | No | No | No |
-| `node_operator` | No | Yes | No | No |
-| `auditor` | No | Yes | No | Yes |
+| **Super Admin** | Yes | Yes | Yes | Yes |
+| **Realm Owner** | Yes | Yes | Yes | Yes |
+| **System Administrator** | Yes | Yes | Yes | No |
+| **Security Administrator** | Yes | Yes | No | No |
+| **Security Analyst** | Yes | No | No | No |
+| **Node Operator** | No | Yes | No | No |
+| **Auditor** | No | Yes | No | Yes |
 
 ## Grant access
 
-1. Choose a built-in role from the table, or a custom role.
-2. For a custom role, open **Roles** under **Identity & Access** in **Management**, open the role, and add the permissions from [Choose the permissions](#choose-the-permissions).
-3. Give the person the role in the realm where they work, from **Users** or **Groups** under **Identity & Access**.
+1. Choose a built-in role from the table, or make a role of your own that holds the permissions you chose. See [Create a role](/docs/platform/identity/create-a-role.md).
+2. Give the person the role in the realm where they work. See [Assign a role](/docs/platform/identity/assign-a-role.md).
+3. Ask the person to sign in again, so their session carries the new permissions.
 
-{% hint style="danger" %}
-`vela:runs:read` shows every person's questions and Vela's answers in the realm, including record content quoted in answers. Grant it only to people who audit Vela.
+{% hint style="warning" %}
+`vela:runs:read` shows every person's questions and Vela's answers in the realm, including record content quoted in the answers. Grant it only to people who audit Vela.
 {% endhint %}
 
-{% hint style="success" %}
-Ask the person to sign in again. The launcher and the top-bar **Ask Vela** button are enabled, and **Ask Vela** appears in the **Account** navigation group, once their session carries `vela:use`.
-{% endhint %}
+## Who can do what
 
-## Related
+| To | You need |
+| --- | --- |
+| See the permissions | **Permissions** under **Identity & Access** |
+| Change roles and who holds them | The permissions to manage roles and users. See [Assign a role](/docs/platform/identity/assign-a-role.md). |
 
-* [Permissions](../reference/permissions.md)
-* [Audit Vela runs in a realm](audit-vela-runs.md)
-* [Assign a model pool to Vela](assign-a-model-pool.md)
+## If something goes wrong
+
+| You see | Why | What to do |
+| --- | --- | --- |
+| The person's Vela button is dimmed with **Asking Vela requires the vela:use permission (Vela: use) in this realm. Ask an administrator to grant it.** | They do not hold `vela:use` in this realm | Give them a role that holds it, then ask them to sign in again |
+| No Vela button and no **Ask Vela** for anyone | The License does not include Vela | Check the License in **Licensing** |
+| **Vela Audit** shows **Another user** in **Asked by**, and the **Asked by** filter is unavailable | The auditor does not hold `users:read` (**Users Read**) | Add it to their role, or open a run and select **Show only this person's runs** |
+| A person can ask, but Vela says it cannot read a record | They lack the permission for that record | Grant the record's own permission, for example `cases:read` |
+
+## Next steps
+
+- [Assign a model pool to Vela](assign-a-model-pool.md)
+- [Audit Vela runs](audit-vela-runs.md)
+- [Permissions](../reference/permissions.md)

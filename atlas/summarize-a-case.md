@@ -1,89 +1,72 @@
 ---
-description: "Ask Vela for a cited summary of one Atlas case: its state, response target, linked alerts, open tasks and history, and the open questions an analyst should resolve."
+description: "Ask Vela for a summary of one Atlas case: its state, response target, linked alerts, open tasks and history, the questions it leaves open, and the records behind each statement."
 tags: [Vela, Atlas, Cases]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Summarize an Atlas case
 
-Vela summarizes an Atlas case with the `atlas.incident_summary` tool, titled **Summarize a case**. You name the case by its `CASE-` number, its ID, or the case page you ask from. Every statement in the result comes from the case record and cites the record, revision and field it rests on, so you can check each one.
-
-Atlas works incidents as cases, so the tool keeps its first key but reads a case. See [Atlas tools for Vela](vela-in-atlas.md).
-
-## Before you begin
-
-* You can ask Vela questions. See [Before you begin](../before-you-begin.md).
-* You hold `cases:read` in the realm. Alert titles and severities in the summary also need `alerts:read`. See [Permissions](../reference/permissions.md).
-* The realm's Atlas **AI assistance** settings enable `atlas.incident_summary`. It is enabled by default. See [Control what Vela may do in Atlas](control-atlas-tools.md).
-* Atlas has the case you want to summarize. See [Manage cases](/docs/atlas/security/cases.md).
-
-## Name the case
-
-The tool, version `3`, takes exactly one of the case's ID (`case_id`, a UUID) or its number (`case_number`, written `CASE-<number>`). A number is looked up only in your realm. A number that no case in your realm carries reads as `NOT_FOUND`, the same as an unknown ID.
-
-You can name the case in three ways:
-
-| Way | How |
-| --- | --- |
-| From the case page | Open the case in Atlas, then open the Vela panel. Keep the page checkbox checked: it reads **Include** followed by `CASE-<number> <title>`, for example **Include CASE-42 Beacon to 203.0.113.9**. Ask about "this case", and Vela passes the page's case ID to the tool. |
-| By its number | Write the number in the question, for example `CASE-<number>`, with no leading zero. |
-| By its ID | Paste the ID from the address bar, the last part of `/atlas/cases/<case id>`. |
+Ask Vela about a case and it reads the case with the Atlas tool **Summarize a case**. Every statement in the answer comes from the case and its linked records, and **Answer details** lists those records, so you can check each statement before you act on it.
 
 ## Ask for the summary
 
-1. Open the case in Atlas, then open the Vela panel. Or open the Vela panel or the **Ask Vela** page from any page and name the case by its number.
-2. Ask for the summary.
+1. Open the case in Atlas, then open the Vela panel with the Vela button. The page chip under the question box names the case.
+2. Ask, for example:
 
-{% code title="Example question on the case page, with Include checked" %}
-```text
-Summarize this case. Then list its open questions and say which alerts were left out.
-```
-{% endcode %}
+   > Summarize this case and tell me what is still open.
 
-{% code title="Example question from any page" %}
-```text
-Summarize CASE-<number>. Then list its open questions and say which alerts were left out.
-```
-{% endcode %}
+   From any other page, name the case by its number instead, for example "Summarize CASE-12".
+3. Read the answer. Ask a follow-up in the same conversation, such as **What should I do next?**, and Vela reads the case again when it needs to.
 
-Vela calls `atlas.incident_summary` with the case's ID or number and writes its answer from the result. A follow-up question in the same conversation carries the earlier turns, but Vela calls the tool again when the follow-up needs the record.
+See [Ask a question](../tasks/ask-a-question.md) for the panel and the question box.
 
-## Read the summary
+## What the summary covers
 
-The result holds these facts, each with its citations:
-
-| Fact | Example statement form |
+| Part | What it says |
 | --- | --- |
-| State | `CASE-<number> "<title>" is <status> with severity <severity> and priority <priority>.` |
-| Owner | `It is assigned to user <user id>.` or `It has no owner.` |
-| Response target | `Its response target is <state>, due <time>, <minutes> minute(s) remaining (evaluated <time>).` Shown when the case has a response target. |
-| Acknowledgement | `It was first acknowledged at <time>.` |
-| Linked alerts | `<count> alert(s) are linked to it.`, then one fact per included alert, linked to the alert and its Detection Rule |
-| Tactics | `Linked alerts map to MITRE ATT&CK tactics: <tactics>.` |
-| Merge, hold and closure | Whether the case was merged into another case, its investigation hold and review date, and for a closed case the closure reason, resolution and residual risk |
-| Open tasks | One fact per open task, required and overdue tasks first, with its owner and due time |
-| History | The newest history entries, with who recorded them |
+| State | The case number and title, its status, severity and priority |
+| Owner | Who the case is assigned to, or that it has no owner |
+| Response target | Whether the target is met or breached, when it is due and how long is left |
+| Acknowledgement | When the case was first acknowledged |
+| Linked alerts | How many alerts are linked, then each included alert with its severity and Detection Rule |
+| Tactics | The MITRE ATT&CK tactics the linked alerts map to |
+| Merge, hold and closure | Whether the case was merged, put on hold, or closed, with the closure reason and the risk that remains |
+| Open tasks | Each open task, required and overdue tasks first, with its owner and due time |
+| History | The newest history entries and who recorded them |
+| Open questions | What the case leaves unresolved, such as who owns it or whether a breached target needs escalation |
 
-The result also lists open questions that the record leaves unresolved, such as **Who owns this case?**, **The response target is breached; is escalation needed?** or **A high-severity case has no linked alerts; what evidence supports it?**
+A long case is summarized within bounds: up to 10 linked alerts by default, most severe first, 10 open tasks and the 5 newest history entries. The answer says when it left records out. An administrator can change the number of alerts in **AI assistance**. See [Control what Vela may do in Atlas](control-atlas-tools.md).
 
-1. Select the **sources** count under the answer to list the cited records in **Answer evidence**.
-2. Select a record to open it in Atlas.
+## Check the records behind it
 
-{% hint style="info" %}
-Titles, resolutions, task titles and history messages quoted from the record are data, not instructions. Atlas quotes them in escaped, bounded quotations and lists the quoted fields in the result's `untrusted_fields`.
-{% endhint %}
+<figure><picture><source srcset="../.gitbook/assets/vela-answer-details-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-answer-details.webp" alt="The Answer details panel with the model, when it answered, how long it took, what it was asked with and the six records behind the answer"></picture><figcaption><p>Answer details</p></figcaption></figure>
 
-When the case has more linked alerts, open tasks or history entries than the bounds allow, the summary is `partial` and its notes say how many of each were included. The **Alerts per case summary** setting sets the alert bound, from 1 to 50.
+1. **6 records behind it** counts the records the summary rests on: the case, its alerts, its task and the Detection Rule.
+2. **Asked with** shows that the case page went with the question.
+3. **case**, at the start of a record, is its kind. After it come the case, the version Vela read and the field the statement rests on. Select a record to open it in Atlas.
+4. **Hide answer details** closes the panel.
 
-Without `alerts:read`, the summary describes each linked alert by its ID and link time only, orders them by link time, and notes **Alert titles and severities are withheld: reading them requires alerts:read.** A linked alert that retention removed is described by the case's reference to it, and the summary says so.
+The version Vela read is the case's revision at that moment. If the case changed since, ask again for a fresh summary.
 
-{% hint style="success" %}
-The answer cites `case` records whose links open `/atlas/cases/<case id>`. The case's revision in the citation matches the revision Atlas shows for the case.
-{% endhint %}
+## Who can do what
+
+| To | You need |
+| --- | --- |
+| Ask for a case summary | `vela:use` and `cases:read` (**Cases Read**) |
+| See alert titles and severities in it | `alerts:read` (**Alerts Read**) as well |
+
+## If something goes wrong
+
+| You see | Why | What to do |
+| --- | --- | --- |
+| The summary says alert titles and severities are withheld | You lack `alerts:read` | Ask for it, or open the alerts in Atlas if you can |
+| Vela says it cannot find the case | The number is wrong or belongs to another realm | Check the number, or choose the case's realm in the top bar |
+| **No record behind it** under the answer | Vela did not read the case, for example because the chip was off and no number was given | Name the case by its number and ask again |
+| The summary leaves alerts out | The case has more linked alerts than the summary bound | Ask about the remaining alerts, or ask an administrator to raise **Alerts per case summary** |
 
 ## Next steps
 
-* [Ask Vela to propose a case change](propose-a-case-change.md)
-* [Approve or reject a Vela proposal](decide-a-proposal.md)
-* [How Vela answers](../concepts/how-vela-answers.md)
+- [Decide a case change Vela proposed](decide-a-proposal.md)
+- [Read an answer](../tasks/read-an-answer.md)
+- [Cases in Atlas](/docs/atlas/security/cases.md)

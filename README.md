@@ -1,61 +1,67 @@
 ---
-description: "Learn what Vela does in the Console, what it needs to run, and the order to read this space in."
+description: "What Vela is, where you open it in the Console, what it can do for you, and where to start reading."
 tags: [Vela, Overview]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Vela
 
-Vela is the assistant built into the PolarStrike Console. You ask it a question in plain language from any Console page, with the page you are on and the earlier turns of the conversation as context, and the Control Plane answers through the Smart LLM Pool that your realm assigned to Vela. When a product contributes tools, Vela reads your records through them with your own permissions, cites each record it used, and stages changes for an operator to approve instead of making them. Analysts use Vela to understand cases and platform health. Administrators decide which model pool it uses, who may ask it, and how often, and they audit every run on the **Vela Audit** page.
+Vela is the assistant built into the PolarStrike Console. Ask it a question in plain words from any page: it reads what you may read in the product, answers with the records behind its answer, opens pages for you and prepares changes that you approve before anything happens.
 
-## Start here
+| You want to | Read |
+| --- | --- |
+| Check that Vela can run for you | [Before you begin](before-you-begin.md) |
+| Ask your first question | [Quickstart](quickstart.md) |
+| Open Vela from a page or as a full page | [Open Vela](tasks/open-vela.md) |
+| Give Vela the page you are on, other pages or a guided question | [Ask a question](tasks/ask-a-question.md) |
+| Check what an answer rests on | [Read an answer](tasks/read-an-answer.md) |
+| Approve or decline a change Vela prepared | [Approve a change Vela staged](tasks/approve-a-change.md) |
+| Find, rename, pin, archive, export or delete a conversation | [Manage your conversations](tasks/manage-conversations.md) |
+| See every question you asked and what it cost | [Review your Vela runs](tasks/review-your-runs.md) |
+| Choose the model Vela uses, its limits and who may use it | [Administration](administration/assign-a-model-pool.md) |
 
-1. [Before you begin](before-you-begin.md): check the license, the model pool assignment and your permission.
-2. [Ask Vela your first question](quickstart.md): open Vela, ask, and read the answer and its evidence.
-3. [How Vela answers](concepts/how-vela-answers.md): what Vela receives, which tools it may call, and the budgets that end a run.
-4. [Privacy and data boundaries](concepts/privacy-and-data-boundaries.md): what stays in your realm, what is stored, and for how long.
-5. [Atlas tools for Vela](atlas/vela-in-atlas.md): case summaries, Atlas health and staged case changes.
+## The Vela workspace
 
-## Prerequisites
+<figure><picture><source srcset=".gitbook/assets/vela-workspace-dark.webp" media="(prefers-color-scheme: dark)"><img src=".gitbook/assets/vela-workspace.webp" alt="The Ask Vela page with the conversation list, an answered question about a case, the question box and the Answer details panel"></picture><figcaption><p>The Ask Vela page</p></figcaption></figure>
 
-Vela runs only when three things are in place:
+Select **Ask Vela** in the top bar to open this page from anywhere in the Console.
 
-| Requirement | Who sets it | Page |
+1. **Today** and the groups below it list every conversation you had with Vela, saved to your account, newest first.
+2. **Still open** is part of an answer. Vela answers in plain words, from the records it read.
+3. **Ask Vela** is the question box. Type your question here.
+4. **Answer details** shows the model that answered, what it was asked with, and the records the answer rests on.
+
+## What Vela can do
+
+| Vela can | How | Read |
 | --- | --- | --- |
-| A license that includes the Vela feature (`vela`) | Your license administrator | [Before you begin](before-you-begin.md#a-license-that-includes-vela) |
-| A published Smart LLM Pool assigned to Vela in your realm | A holder of `llm:manage` | [Assign a model pool to Vela](administration/assign-a-model-pool.md) |
-| The `vela:use` permission | A role administrator | [Give people access to Vela](administration/give-access.md) |
+| Answer questions and explain findings | From the model your realm assigned to Vela | [How Vela answers](concepts/how-vela-answers.md) |
+| Look things up in the product | It reads with your own permissions, the same way the Console does, and lists the records it used | [Read an answer](tasks/read-an-answer.md) |
+| Read the pages you choose | You attach up to three pages to a question | [Ask a question](tasks/ask-a-question.md#add-pages-for-vela-to-read) |
+| Open a page for you | Ask "take me to the Indexers page". It opens only pages your navigation shows you. | [Read an answer](tasks/read-an-answer.md#when-vela-opens-a-page) |
+| Prepare a change | It stages the change. Nothing happens until you select **Approve**, and then it runs as you. | [Approve a change Vela staged](tasks/approve-a-change.md) |
+| Write a StrikeQL search | It writes the search in the StrikeQL editor, ready to copy | [Read an answer](tasks/read-an-answer.md) |
+| Summarize an Atlas case or Atlas health | Atlas gives Vela its own tools for these | [Atlas tools for Vela](atlas/vela-in-atlas.md) |
+| Keep a record of every question | Each question is saved as a run, for you and for auditors | [Review your Vela runs](tasks/review-your-runs.md) |
 
-## Overview
+Vela never has more access than you. It cannot read a record you may not read, cannot open a page you may not open, and cannot change anything without your approval. Vela and Polaris are the only parts of PolarStrike that use AI.
 
-<figure><picture><source srcset=".gitbook/assets/vela-overview-dark.svg" media="(prefers-color-scheme: dark)"><img src=".gitbook/assets/vela-overview.svg" alt="A question goes from the Console to the Control Plane, passes the license, permission and admission checks, runs in the Vela loop against the realm's Smart LLM Pool and product tools, is saved as a run record, and returns as an answer with citations and staged proposals"></picture><figcaption><p>Every question passes the same checks, runs in your realm, and leaves a run record.</p></figcaption></figure>
+{% hint style="info" %}
+Vela can be wrong. Check the records behind an answer before you act on it, the way the line under the question box reminds you.
+{% endhint %}
 
-Vela answers in two places in the Console:
+## If something goes wrong
 
-| Where | How to open it | What it adds |
+| You see | Why | What to do |
 | --- | --- | --- |
-| The Vela panel | Select the Vela launcher, the floating Vela portrait labeled **Open Vela** | A compact chat over the page you are on, with **Chat**, **History** and **Evidence** tabs. It offers that page as context. |
-| The Ask Vela page | Select **Ask Vela** in the top bar, or **Ask Vela** in the **Account** navigation group | A full workspace with the history sidebar, the evidence inspector and **Run history**. It offers the last product page you visited as context. |
+| No **Ask Vela** in the top bar and no Vela button | The License does not include Vela | See [Before you begin](before-you-begin.md) |
+| The Vela button is dimmed | You do not hold `vela:use` (**Vela: use**) in this realm | Ask an administrator. See [Give people access to Vela](administration/give-access.md). |
+| Another message under your question | Vela explains each refusal and failure in words | Find the message in [Troubleshoot Vela](troubleshooting.md) |
 
-Both places share one conversation history. It is saved in your browser for your account in the current realm. Without `vela:use`, the launcher and the top-bar button are disabled with the reason; when the license does not include Vela, they are hidden.
+## Next steps
 
-## What Vela can do today
-
-| Capability | Where it comes from | Page |
-| --- | --- | --- |
-| Answer questions and explain findings | The model in your realm's assigned pool | [How Vela answers](concepts/how-vela-answers.md) |
-| Summarize an Atlas case with citations, named by its `CASE-` number or the page you are on | The Atlas tool `atlas.incident_summary` | [Summarize an Atlas case](atlas/summarize-a-case.md) |
-| Summarize Atlas source, Indexer and detection health | The Atlas tool `atlas.platform_health_summary` | [Check Atlas health with Vela](atlas/check-atlas-health.md) |
-| Stage a case status, priority or note change for approval in **Approvals** | The Atlas tool `atlas.propose_incident_change` | [Ask Vela to propose a case change](atlas/propose-a-case-change.md) |
-| Show you every question you asked and what it cost | Your run history | [Review your Vela runs](tasks/review-your-runs.md) |
-| Show auditors every question asked in a realm | The **Vela Audit** page | [Audit Vela runs in a realm](administration/audit-vela-runs.md) |
-
-Atlas is the only product that contributes tools to Vela today. In other product consoles Vela answers from the model alone and says when it would need records to answer.
-
-## Related
-
-* [Before you begin](before-you-begin.md)
-* [Quickstart](quickstart.md)
-* [Vela across consoles](vela-across-products.md)
-* [Troubleshoot Vela](troubleshooting.md)
+- [Before you begin](before-you-begin.md)
+- [Quickstart](quickstart.md)
+- [Privacy and data boundaries](concepts/privacy-and-data-boundaries.md)
+- [Vela across products](vela-across-products.md)

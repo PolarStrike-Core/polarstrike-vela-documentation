@@ -1,37 +1,708 @@
-# Screenshots for the Vela space. The screenshot pass captures each file, and its -dark variant,
-# from the seeded stack on the Control Plane origin. Every file below is referenced by a page.
-- file: vela-ask-vela-home.png            # also captures vela-ask-vela-home-dark.png
-  route: /console/ask-vela
-  wait_for: "text=What would you like to understand?"
-  steps: []
-  alt: "The Ask Vela page with the heading What would you like to understand, three starter questions and the Ask Vela prompt"
-  caption: "The Ask Vela page before the first question."
+# Screenshots for the Vela documentation space, captured by scripts/docs/capture_docs_screenshots.py
+# in light and dark (<file>-dark.webp) into .gitbook/assets/.
+#
+# Asking Vela sends a question and spends model time, so no capture asks anything: conversations,
+# the approval request a staged change waits on, run history and the realm's people are answered
+# from .capture/ in the capture browser only (the shapes are copied from the Control Plane's own
+# answers). Those mocks also answer any write a view might send, so nothing reaches the product.
 
-- file: vela-run-history.png              # also captures vela-run-history-dark.png
+# ---- Overview ---------------------------------------------------------------------------------
+- file: vela-workspace.webp
   route: /console/ask-vela
-  wait_for: "role=button[name='Run history']"
+  wait_for: "text=Summarize this case and tell me what is still open."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-case.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-first.json
+  callouts:
+    - target: "[aria-label='Chat history'] >> :text-is('Today')"
+      side: right
+    - target: "[data-selected='true'] >> :text-is('Still open')"
+      side: left
+    - target: "[data-slot='prompt-input']"
+      side: left
+    - target: "role=heading[name='Answer details']"
+      side: right
+  alt: "The Ask Vela page with the conversation list, an answered question about a case, the question box and the Answer details panel"
+  caption: "The Ask Vela page"
+
+# ---- Quickstart and asking ----------------------------------------------------------------------
+- file: vela-home.webp
+  replace: [["Wissam", "Alex"]]
+  route: /console/ask-vela
+  wait_for: "[aria-label='Chat history'] >> role=button[name='New chat']"
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-history.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-first.json
+  steps:
+    - wait_for: "text=Summarize this case and tell me what is still open."
+    - click: "[aria-label='Chat history'] >> role=button[name='New chat']"
+    - wait_for: "text=What would you like to understand?"
+  callouts:
+    - target: "[aria-label='Chat history'] >> role=button[name='New chat']"
+      side: right
+    - target: "[data-slot='prompt-input']"
+      side: left
+    - target: "role=button[name='Prioritize my next move']"
+      side: bottom
+    - target: "role=button[name='Build a guided question']"
+      side: top
+    - target: "role=button[name='Add pages for Vela to read']"
+      side: top
+  alt: "A new chat on the Ask Vela page with the greeting, the Ask Vela question box and the four starter questions"
+  caption: "A new chat"
+
+- file: vela-add-pages.webp
+  replace: [["Wissam", "Alex"]]
+  route: /console/ask-vela
+  wait_for: "[aria-label='Chat history'] >> role=button[name='New chat']"
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-history.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-first.json
+  steps:
+    - wait_for: "text=Summarize this case and tell me what is still open."
+    - click: "[aria-label='Chat history'] >> role=button[name='New chat']"
+    - wait_for: "text=What would you like to understand?"
+    - fill: ["role=textbox[name='Ask Vela']", "Which of these sources stopped sending, and do any open alerts depend on them?"]
+    - click: "role=button[name='Add pages for Vela to read']"
+    - wait_for: "role=dialog[name='Pages for Vela to read']"
+    - fill: ["role=dialog[name='Pages for Vela to read'] >> [aria-label='Search pages']", "source"]
+    - wait_ms: 300
+    - click: "role=dialog[name='Pages for Vela to read'] >> role=checkbox >> nth=0"
+  callouts:
+    - target: "role=button[name='Add pages for Vela to read']"
+      side: left
+    - target: "role=dialog[name='Pages for Vela to read'] >> [aria-label='Search pages']"
+      side: right
+    - target: "role=dialog[name='Pages for Vela to read'] >> role=checkbox >> nth=0"
+      side: right
+  alt: "The Pages for Vela to read list open under the question box, searched for source, with one page chosen"
+  caption: "Choose pages for Vela to read"
+
+- file: vela-guided-question.webp
+  replace: [["Wissam", "Alex"]]
+  route: /console/ask-vela
+  wait_for: "[aria-label='Chat history'] >> role=button[name='New chat']"
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-history.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-first.json
+  steps:
+    - wait_for: "text=Summarize this case and tell me what is still open."
+    - click: "[aria-label='Chat history'] >> role=button[name='New chat']"
+    - wait_for: "text=What would you like to understand?"
+    - click: "role=button[name='Build a guided question']"
+    - wait_for: "role=dialog >> text=Build a question"
+  callouts:
+    - target: "role=dialog >> text=Question 1 of 3"
+      side: right
+    - target: "role=dialog >> text=What would you like help with?"
+      side: left
+    - target: "role=dialog >> text=Understand a finding"
+      side: left
+    - target: "role=dialog >> [placeholder='Describe what you need help with']"
+      side: bottom
+    - target: "role=dialog >> role=button[name='Next']"
+      side: left
+  alt: "The Build a question dialog at its first question, What would you like help with, with its topics"
+  caption: "Build a guided question"
+
+- file: vela-memory.webp
+  route: /console/ask-vela
+  wait_for: "text=What threshold would have caught it?"
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-long.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-long.json
+  steps:
+    - click: "role=button[name='Show what Vela remembers']"
+    - wait_for: "role=dialog[name='What Vela reads from this conversation']"
+  callouts:
+    - target: "role=checkbox[name=/^Include the summary of 3 earlier turns/]"
+      side: top
+    - target: "role=dialog[name='What Vela reads from this conversation'] >> text=Summary of the first 3 turns"
+      side: right
+    - target: "role=dialog[name='What Vela reads from this conversation'] >> text=Then word for word"
+      side: right
+  alt: "A long conversation with the Summary + 3 turns chip under the question box and the list of what Vela reads from this conversation open"
+  caption: "What Vela reads from the conversation"
+
+# ---- Read an answer ---------------------------------------------------------------------------
+- file: vela-answer.webp
+  route: /console/ask-vela
+  wait_for: "text=Summarize this case and tell me what is still open."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-case.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-first.json
+  callouts:
+    - target: "role=button[name='Copy answer']"
+      side: left
+    - target: "role=button[name='6 records']"
+      side: right
+    - target: "[data-selected='true'] >> :text-is('qwen3:14b')"
+      side: top
+    - target: "role=group[name='Ask next']"
+      side: top
+  alt: "An answer about CASE-12 with its Copy answer, Regenerate answer and 6 records buttons, the model that answered and the follow-up questions"
+  caption: "An answer and its actions"
+
+- file: vela-answer-details.webp
+  route: /console/ask-vela
+  wait_for: "text=Summarize this case and tell me what is still open."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-case.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-first.json
+  callouts:
+    - target: "text=6 records behind it"
+      side: right
+    - target: ":text-is('Asked with')"
+      side: left
+    - target: "role=link >> text=case 7c1d2e9a-4b6f-4e21-9a3c-5d8e1f2a6b40 revision 7, status"
+      side: left
+    - target: "role=button[name='Hide answer details']"
+      side: bottom
+  alt: "The Answer details panel with the model, when it answered, how long it took, what it was asked with and the six records behind the answer"
+  caption: "Answer details"
+
+- file: vela-search-answer.webp
+  route: /console/ask-vela
+  wait_for: "text=What should I do next?"
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-case.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case.json
+  callouts:
+    - target: "[data-selected='true'] >> :text-is('StrikeQL query')"
+      side: right
+    - target: "role=checkbox[name='Include 2 earlier turns from this branch']"
+      side: top
+  alt: "A follow-up answer that writes a StrikeQL search to check whether other hosts reached the address"
+  caption: "A follow-up answer with a search"
+
+- file: vela-opened-page.webp
+  route: /console/ask-vela
+  wait_for: "text=Take me to the Indexers page."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-nav.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-nav.json
+  callouts:
+    - target: "role=link[name='Open Indexers | Infrastructure']"
+      side: right
+  alt: "An answer that opened the Indexers page, with the Open Indexers button to go back to it"
+  caption: "An answer that opened a page"
+
+- file: vela-failed-answer.webp
+  route: /console/ask-vela
+  wait_for: "text=Which hosts reached 203.0.113.9 today?"
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-failed.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-failed.json
+  steps:
+    - click: "role=button[name='Hide answer details']"
+  callouts:
+    - target: "text=Vela has no model pool."
+      side: bottom
+    - target: "role=button[name='Retry turn']"
+      side: bottom
+  alt: "A question Vela could not answer, with the reason in words and the Retry turn button"
+  caption: "An answer that failed"
+
+# ---- Approve a change Vela staged -------------------------------------------------------------
+- file: vela-staged-change.webp
+  route: /console/ask-vela
+  wait_for: "text=Rename the Data View \"Windows logs\" to \"Windows security logs\"."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-change.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-change.json
+    - match: "**/api/v1/approval-requests/*"
+      file: .capture/vela-approval-change.json
+  steps:
+    - wait_for: "role=region[name='Staged for approval'] >> role=button[name='Approve']"
+  callouts:
+    - target: "text=High risk | Needs your approval. Nothing has changed yet."
+      side: left
+    - target: "text=Approver needs vela:use"
+      side: right
+    - target: "role=region[name='Staged for approval'] >> role=button[name='Approve']"
+      side: left
+    - target: "role=region[name='Staged for approval'] >> role=button[name='Decline']"
+      side: right
+  alt: "An answer that staged a change to rename a Data View, with its risk, the permission the approver needs, and the Approve and Decline buttons"
+  caption: "A change Vela staged"
+
+# ---- Open Vela ----------------------------------------------------------------------------------
+- file: vela-launcher.webp
+  route: /console/atlas/security/alerts
+  wait_for: "role=button[name='Open Vela']"
+  show_vela: true
+  callouts:
+    - target: "role=button[name='Open Vela']"
+      side: left
+    - target: ":is(a,button):has-text('Ask Vela') >> visible=true >> nth=0"
+      side: bottom
+  alt: "An Atlas page with the floating Vela button in the corner and the Ask Vela button in the top bar"
+  caption: "The Vela button on a Console page"
+
+- file: vela-panel.webp
+  route: /console/atlas/security/alerts
+  wait_for: "role=button[name='Open Vela']"
+  show_vela: true
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-case.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-first.json
+  steps:
+    - click: "role=button[name='Open Vela']"
+    - wait_for: "[aria-label='Vela chat'] >> text=Summarize this case and tell me what is still open."
+  callouts:
+    - target: "[aria-label='Vela chat'] >> role=button[name=/switch conversation$/]"
+      side: bottom
+    - target: "[aria-label='Vela chat'] >> role=button[name=/^New chat$/]"
+      side: bottom
+    - target: "[aria-label='Vela chat'] >> role=button[name=/^Conversations$/]"
+      side: bottom
+    - target: "[aria-label='Vela chat'] >> role=button[name='Open full conversation']"
+      side: bottom
+    - target: "[aria-label='Vela chat'] >> role=button[name='Close chat panel']"
+      side: bottom
+    - target: "[aria-label='Vela chat'] >> role=checkbox[name=/^Include the .* page$/]"
+      side: top
+  alt: "The Vela panel open over the Alerts page with a conversation, the page offered to Vela under the question box and the panel's buttons"
+  caption: "The Vela panel"
+
+- file: vela-page-header.webp
+  route: /console/ask-vela
+  wait_for: "text=Summarize this case and tell me what is still open."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-case.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-first.json
+  callouts:
+    - target: "role=button[name='Hide history sidebar']"
+      side: bottom
+    - target: "role=button[name=/switch conversation$/]"
+      side: bottom
+    - target: "role=button[name='Run history']"
+      side: top
+    - target: "role=link[name='Model assignment']"
+      side: bottom
+    - target: "role=button[name='Conversation options']"
+      side: bottom
+  alt: "The top of a conversation on the Ask Vela page with the history sidebar button, the conversation title, Run history, Model assignment and Conversation options"
+  caption: "The top of a conversation"
+
+- file: vela-panel-ask.webp
+  replace: [["Wissam", "Alex"]]
+  route: /console/atlas/security/alerts
+  wait_for: "role=button[name='Open Vela']"
+  show_vela: true
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-empty.json
+  steps:
+    - click: "role=button[name='Open Vela']"
+    - wait_for: "[aria-label='Vela chat'] >> role=textbox[name='Ask Vela']"
+    - fill: ["[aria-label='Vela chat'] >> role=textbox[name='Ask Vela']", "Which of the open high-severity alerts on this page share a host?"]
+  callouts:
+    - target: "[aria-label='Vela chat'] >> role=checkbox[name=/^Include the .* page$/]"
+      side: top
+    - target: "[aria-label='Vela chat'] >> [data-slot='prompt-input']"
+      side: left
+    - target: "[aria-label='Vela chat'] >> role=button[name='Send message']"
+      side: top
+  alt: "The Vela panel over the Alerts page with a question typed, the page offered to Vela and the Send message button"
+  caption: "Ask about the page you are on"
+
+# ---- Manage conversations -----------------------------------------------------------------------
+- file: vela-history.webp
+  route: /console/ask-vela
+  wait_for: "text=Summarize this case and tell me what is still open."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-history.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-first.json
+  steps:
+    - click: "[aria-label='Chat history'] >> role=button[name=/^Open chat: Summarize CASE-12/]"
+    - wait_ms: 600
+    - hover: "[aria-label='Chat history'] >> role=button[name=/^Open chat: Summarize CASE-12/]"
+  callouts:
+    - target: "[aria-label='Chat history'] >> role=button[name=/^New chat$/]"
+      side: right
+    - target: "role=button[name='Show archived chats']"
+      side: right
+    - target: "[aria-label='Search conversations']"
+      side: right
+    - target: "[aria-label='Chat history'] >> text=Pinned"
+      side: right
+    - target: "role=button[name=/^Chat options: Summarize CASE-12/]"
+      side: right
+    - target: "text=6 conversations, saved to your account"
+      side: right
+  alt: "The conversation list on the Ask Vela page with New chat, Show archived chats, the search field, a pinned conversation, today's conversations and the count of saved conversations"
+  caption: "Your conversations"
+
+- file: vela-row-options.webp
+  route: /console/ask-vela
+  wait_for: "text=Summarize this case and tell me what is still open."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-history.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-first.json
+  steps:
+    - click: "[aria-label='Chat history'] >> role=button[name=/^Open chat: Summarize CASE-12/]"
+    - wait_ms: 600
+    - hover: "[aria-label='Chat history'] >> role=button[name=/^Open chat: Summarize CASE-12/]"
+    - click: "role=button[name=/^Chat options: Summarize CASE-12/]"
+    - wait_for: "role=menuitem[name='Pin chat']"
+  callouts:
+    - target: "role=menuitem[name='Pin chat']"
+      side: right
+    - target: "role=menuitem[name='Rename']"
+      side: right
+    - target: "role=menuitem[name='Archive']"
+      side: right
+    - target: "role=menuitem[name='Delete']"
+      side: right
+  alt: "The Chat options menu of a conversation in the list with Pin chat, Rename, Archive and Delete"
+  caption: "Chat options"
+
+- file: vela-conversation-options.webp
+  route: /console/ask-vela
+  wait_for: "text=Summarize this case and tell me what is still open."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-case.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-first.json
+  steps:
+    - click: "role=button[name='Conversation options']"
+    - wait_for: "role=menuitem[name='Export transcript']"
+  callouts:
+    - target: "role=menuitem[name='Rename']"
+      side: left
+    - target: "role=menuitem[name=/^Summarize earlier turns/]"
+      side: left
+    - target: "role=menuitem[name='Export transcript']"
+      side: left
+    - target: "role=menuitem[name='Delete conversation']"
+      side: left
+  alt: "The Conversation options menu with Rename, Pin chat, Archive, Summarize earlier turns, Export transcript and Delete conversation"
+  caption: "Conversation options"
+
+- file: vela-export.webp
+  route: /console/ask-vela
+  wait_for: "text=Summarize this case and tell me what is still open."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-case.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case.json
+  steps:
+    - click: "role=button[name='Conversation options']"
+    - click: "role=menuitem[name='Export transcript']"
+    - wait_for: "role=dialog[name='Export conversation']"
+  callouts:
+    - target: "role=dialog >> role=checkbox[name='Include evidence references']"
+      side: left
+    - target: "role=dialog >> role=button[name='Copy transcript']"
+      side: bottom
+    - target: "role=dialog >> role=button[name='Download .md']"
+      side: bottom
+  alt: "The Export conversation dialog with Include evidence references, Copy transcript and Download .md"
+  caption: "Export conversation"
+
+# ---- Review your runs ---------------------------------------------------------------------------
+- file: vela-your-runs.webp
+  route: /console/ask-vela
+  wait_for: "text=Summarize this case and tell me what is still open."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-case.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-first.json
+    - match: "**/api/v1/vela/runs?*"
+      file: .capture/vela-runs-mine.json
+    - match: "**/api/v1/vela/runs/*"
+      file: .capture/vela-run-case-change.json
   steps:
     - click: "role=button[name='Run history']"
-  alt: "The Your Vela runs sheet with the search field, the run order selector and the table of runs"
-  caption: "Your own runs in the current realm, newest first."
+    - wait_for: "role=dialog[name='Your Vela runs'] >> table tbody tr"
+  callouts:
+    - target: "role=dialog >> [aria-label='Search your questions']"
+      side: left
+    - target: "role=dialog >> table tbody >> :text-is('Failed')"
+      side: right
+    - target: "role=dialog >> role=columnheader[name=/^Tool calls/]"
+      side: top
+  alt: "The Your Vela runs sheet with the search field and the table of runs with Asked, Question, Outcome, Tool calls, Tokens and Model"
+  caption: "Your Vela runs"
 
-- file: vela-assignments.png              # also captures vela-assignments-dark.png
-  route: /console/infrastructure/llm-pools?tab=consumers
-  wait_for: "text=The pool and role each assistant uses in this realm."
-  steps: []
-  alt: "The Assignments tab of Smart LLM Pools with the Consumer, Status, Pool and Role columns, showing the Vela row and the Query and alert assistants row"
-  caption: "Each consumer has its own assignment. Vela's row sets the pool for Vela only."
+- file: vela-your-run-detail.webp
+  route: /console/ask-vela
+  wait_for: "text=Summarize this case and tell me what is still open."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-case.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-first.json
+    - match: "**/api/v1/vela/runs?*"
+      file: .capture/vela-runs-mine.json
+    - match: "**/api/v1/vela/runs/*"
+      file: .capture/vela-run-case-change.json
+  steps:
+    - click: "role=button[name='Run history']"
+    - wait_for: "role=dialog[name='Your Vela runs'] >> table tbody tr"
+    - click: "role=dialog >> table tbody tr >> nth=0"
+    - wait_for: "role=dialog >> role=heading[name='Question']"
+  callouts:
+    - target: "role=dialog >> role=heading[name='Run']"
+      side: left
+    - target: "role=dialog >> role=heading[name='Question']"
+      side: left
+    - target: "role=dialog >> role=heading[name='Answer']"
+      side: left
+    - target: "role=dialog >> role=button[name='Back to all runs']"
+      side: right
+  alt: "One run in Your Vela runs with its outcome, when it was asked and completed, its duration and model, the question and the answer"
+  caption: "One run"
 
-- file: vela-audit.png                    # also captures vela-audit-dark.png
+- file: vela-your-run-trace.webp
+  route: /console/ask-vela
+  wait_for: "text=Summarize this case and tell me what is still open."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-case.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-first.json
+    - match: "**/api/v1/vela/runs?*"
+      file: .capture/vela-runs-mine.json
+    - match: "**/api/v1/vela/runs/*"
+      file: .capture/vela-run-case-change.json
+  steps:
+    - click: "role=button[name='Run history']"
+    - wait_for: "role=dialog[name='Your Vela runs'] >> table tbody tr"
+    - click: "role=dialog >> table tbody tr >> nth=0"
+    - wait_for: "role=dialog >> role=heading[name='Tool calls']"
+    - scroll: "role=dialog >> role=heading[name='Tool calls']"
+  callouts:
+    - target: "role=dialog >> role=heading[name='Tool calls']"
+      side: left
+    - target: "role=dialog >> role=heading[name='Citations']"
+      side: left
+  alt: "The lower part of a run with the tool calls Vela made and the records it cited"
+  caption: "What Vela did in a run"
+
+# ---- Administration -----------------------------------------------------------------------------
+- file: vela-audit-runs.webp
   route: /console/management/system/vela-audit
-  wait_for: "role=columnheader[name='Asked by']"
-  steps: []
-  alt: "The Vela Audit page with the Change Vela limits link, the Search questions field, the Asked by filter, the run order selector and the table of runs with Asked, Asked by, Question, Outcome, Tool calls, Tokens and Model columns"
-  caption: "Every Vela run in the current realm, newest first."
+  wait_for: "role=table[name='Vela runs in this realm'] >> tbody tr"
+  mocks:
+    - match: "**/api/v1/vela/audit/runs?*"
+      file: .capture/vela-runs-realm.json
+    - match: "**/api/v1/vela/audit/runs/*"
+      file: .capture/vela-run-case-change.json
+    - match: "**/api/v1/users"
+      file: .capture/vela-users.json
+    - match: "**/api/v1/users?*"
+      file: .capture/vela-users.json
+  callouts:
+    - target: "[aria-label='Search questions']"
+      side: top
+    - target: "role=button[name=/^Asked by/]"
+      side: top
+    - target: "role=table[name='Vela runs in this realm'] >> :text-is('Take me to the Indexers page.')"
+      side: bottom
+    - target: "role=table[name='Vela runs in this realm'] >> :text-is('Failed')"
+      side: right
+  alt: "The Vela Audit page with the search field, the Asked by filter and every run in the realm with who asked, the question, the outcome, tool calls, tokens and model"
+  caption: "Vela Audit"
 
-- file: vela-scoped-settings.png          # also captures vela-scoped-settings-dark.png
-  route: /console/management/system/scoped-settings?setting=vela.asks_per_person_per_minute
-  wait_for: "role=dialog[name='Set scoped value']"
-  steps: []
-  alt: "The Set scoped value sheet on Scoped Settings with Vela asks per person per minute chosen, its description, the Scope selector, Review target, New value and Reason"
-  caption: "Change Vela limits opens Set scoped value with the per-person limit chosen."
+- file: vela-audit-run.webp
+  route: /console/management/system/vela-audit
+  wait_for: "role=table[name='Vela runs in this realm'] >> tbody tr"
+  mocks:
+    - match: "**/api/v1/vela/audit/runs?*"
+      file: .capture/vela-runs-realm.json
+    - match: "**/api/v1/vela/audit/runs/*"
+      file: .capture/vela-run-case-change.json
+    - match: "**/api/v1/users"
+      file: .capture/vela-users.json
+    - match: "**/api/v1/users?*"
+      file: .capture/vela-users.json
+  steps:
+    - click: "role=table[name='Vela runs in this realm'] >> tbody tr >> nth=0"
+    - wait_for: "role=dialog >> role=heading[name='Question']"
+  callouts:
+    - target: "role=dialog >> text=Asked by"
+      side: left
+    - target: "role=dialog >> role=heading[name='Question']"
+      side: left
+    - target: "role=dialog >> role=button[name=/^Show only this person/]"
+      side: top
+  alt: "One run in Vela Audit with who asked it, when, the outcome, the question and the answer, and the button to show only this person's runs"
+  caption: "One run in Vela Audit"
+
+- file: vela-models.webp
+  route: /console/management/system/settings?domain=vela
+  wait_for: "role=table[name='Pool assignments'] >> tbody tr"
+  callouts:
+    - target: ":text-is('Vela models') >> nth=0"
+      side: right
+    - target: "role=table[name='Pool assignments'] >> tbody tr >> nth=0"
+      side: top
+    - target: "role=link[name='Smart LLM Pools']"
+      side: left
+  alt: "Vela models in Tenant settings with the pool assignment table showing Vela, its status, the pool and the role"
+  caption: "Vela models"
+
+- file: vela-pool-assignment.webp
+  route: /console/management/system/settings?domain=vela
+  wait_for: "role=table[name='Pool assignments'] >> tbody tr"
+  steps:
+    - click: "role=table[name='Pool assignments'] >> tbody tr >> nth=0"
+    - wait_for: "role=dialog >> text=Published pool"
+  callouts:
+    - target: "role=dialog >> role=combobox[name='Published pool']"
+      side: bottom
+    - target: "role=dialog >> role=combobox[name='Published role']"
+      side: bottom
+    - target: "role=dialog >> role=button[name='Save assignment']"
+      side: top
+  alt: "The Vela pool assignment sheet with the published pool, the published role and Save assignment"
+  caption: "Vela pool assignment"
+
+- file: vela-limits.webp
+  route: /console/management/system/settings?domain=vela-limits
+  wait_for: "role=table[name='Settings'] >> tbody tr"
+  callouts:
+    - target: ":text-is('Vela limits') >> nth=0"
+      side: right
+    - target: "role=table[name='Settings'] >> role=row[name=/Vela asks per person per minute/]"
+      side: top
+    - target: "role=table[name='Settings'] >> role=columnheader[name=/^From/]"
+      side: top
+    - target: "role=button[name='Set scoped value']"
+      side: top
+  alt: "Vela limits in Tenant settings with the four Vela settings, their values, where each value comes from and the Set scoped value button"
+  caption: "Vela limits"
+
+- file: vela-permissions.webp
+  route: /console/management/access/permissions
+  wait_for: "text=access_review:manage"
+  steps:
+    - fill: ["role=searchbox", "vela"]
+    - wait_ms: 800
+    - wait_for: "text=vela:runs:read"
+  callouts:
+    - target: "role=searchbox"
+      side: top
+    - target: "role=table >> :text-is('vela:runs:read')"
+      side: right
+    - target: "role=table >> :text-is('vela:use')"
+      side: right
+  alt: "The Permissions list searched for vela, with vela:runs:read and vela:use"
+  caption: "The Vela permissions"
+
+# ---- Vela in Atlas ------------------------------------------------------------------------------
+- file: vela-health-answer.webp
+  route: /console/ask-vela
+  wait_for: "text=Indexers: healthy."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-health.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-health.json
+  callouts:
+    - target: "[data-selected='true'] >> text=Sources: needs attention."
+      side: left
+    - target: "[data-selected='true'] >> text=Indexers: healthy."
+      side: left
+    - target: "[data-selected='true'] >> text=Detection coverage: needs attention."
+      side: left
+    - target: "role=button[name='3 records']"
+      side: bottom
+  alt: "An answer summarizing Atlas health with its Sources, Indexers and Detection coverage sections and the three records behind it"
+  caption: "Atlas health from Vela"
+
+- file: vela-case-proposal.webp
+  route: /console/ask-vela
+  wait_for: "text=Propose raising this case to critical priority."
+  mocks:
+    - match: "**/api/v1/vela/conversations"
+      file: .capture/vela-conversations-case-change.json
+    - match: "**/api/v1/vela/conversations/*"
+      file: .capture/vela-conversation-case-change.json
+    - match: "**/api/v1/approval-requests/*"
+      file: .capture/vela-approval-case-change.json
+  steps:
+    - wait_for: "role=region[name='Staged for approval'] >> role=button[name='Approve']"
+  callouts:
+    - target: "role=region[name='Staged for approval'] >> text=Propose a case change"
+      side: left
+    - target: "text=Approver needs cases:update"
+      side: right
+    - target: "role=region[name='Staged for approval'] >> role=button[name='Approve']"
+      side: top
+    - target: "role=region[name='Staged for approval'] >> role=button[name='Decline']"
+      side: top
+  alt: "An answer that proposed raising CASE-12 to critical priority, with the permission an approver needs and the Approve and Decline buttons"
+  caption: "A case change Vela proposed"
+
+- file: vela-approvals-inbox.webp
+  route: /console/approvals
+  wait_for: "text=Vela proposes to set the priority to critical on CASE-12"
+  mocks:
+    - match: "**/api/v1/approval-requests?*"
+      file: .capture/vela-approvals-inbox.json
+    - match: "**/api/v1/users"
+      file: .capture/vela-users.json
+    - match: "**/api/v1/users?*"
+      file: .capture/vela-users.json
+  callouts:
+    - target: "text=Needs my decision >> nth=0"
+      side: bottom
+    - target: "role=button[name=/^Request kind/]"
+      side: left
+    - target: "role=row[name=/Vela proposes to set the priority/]"
+      side: top
+  alt: "The Approvals inbox on Needs my decision with a case change proposed by Vela and a change staged by Vela waiting for a decision"
+  caption: "Vela's requests in Approvals"
+
+- file: vela-ai-assistance.webp
+  route: /console/atlas/settings?domain=atlas.ai_assistance
+  wait_for: "text=What Vela may read and propose"
+  steps:
+    - wait_ms: 1200
+  callouts:
+    - target: ":text-is('Enabled Atlas tools') >> visible=true >> nth=0"
+      side: left
+    - target: ":text-is('Allow staged case proposals') >> visible=true >> nth=0"
+      side: left
+    - target: "text=/^Proposal lifetime/ >> visible=true >> nth=0"
+      side: left
+    - target: "text=/^Alerts per case summary/ >> visible=true >> nth=0"
+      side: bottom
+  alt: "The AI assistance settings in Atlas Settings with the Atlas tools Vela may call, whether it may stage case proposals, the proposal lifetime and the alerts per case summary"
+  caption: "AI assistance in Atlas Settings"

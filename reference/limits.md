@@ -1,70 +1,77 @@
 ---
-description: "Look up every limit that bounds a Vela question, its page context and earlier turns, a run, admission, run history and the Atlas tools, with its value and what happens when it is reached."
+description: "Every limit Vela works within, in one place: per question, what goes with a question, ask limits, conversations, run history and the Atlas tools."
 tags: [Vela, Reference, Limits]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Limits
 
-Vela's limits are fixed in the Control Plane unless the table names a setting. A setting can tighten or loosen a limit within its range but never switch it off.
+Vela's limits are fixed unless the table names a setting. A setting can raise or lower a limit within its range, but never turn it off. Each run shows the limits it ran under, in **Run limits**. See [Review your Vela runs](../tasks/review-your-runs.md).
 
-## Per run
+| You want to know | Read |
+| --- | --- |
+| How far one question may go | [Each question](#each-question) |
+| What may go with a question | [What goes with a question](#what-goes-with-a-question) |
+| How often people may ask | [Ask limits](#ask-limits) |
+| How many conversations you may keep | [Conversations](#conversations) |
+| How long runs are kept | [Run history](#run-history) |
+| What the Atlas tools return | [Atlas tools](#atlas-tools) |
 
-| Limit | Value | When reached |
+## Each question
+
+| Limit | Value | When it is reached |
 | --- | --- | --- |
-| Model turns, including the answer | 6 | `VELA_STEP_LIMIT` |
-| Tool calls that run | 4 | Further calls go back to the model as `VELA_TOOL_BUDGET_EXHAUSTED`, and the run records `limit_hit: tool_calls` |
-| Prompt plus completion tokens across all turns | 60,000 | `VELA_TOKEN_BUDGET_EXCEEDED` |
-| Completion tokens in one turn | 4,096 | The provider stops the reply at this length |
-| One tool call | 30 seconds | The call goes back to the model as `VELA_TOOL_TIMEOUT` |
-| The whole run | 180 seconds | `VELA_TIMEOUT` |
-| One tool result shown to the model | 12,000 bytes | The result is cut and the model is told |
-| Tools offered | 24 | Further permitted tools are not offered |
-| Citations kept | 40 | Further citations are dropped |
+| Model steps, the answering step included | 8 | **Vela used all of its reasoning steps without reaching an answer. Ask a narrower question.** |
+| Tool calls | 6 | Vela answers with what it found, and the run notes **Tool-call budget reached** |
+| Tokens sent and written, across every step | 60,000 | **This question needed more tokens than one conversation may spend. Ask a narrower question, or compact the conversation.** |
+| Tokens in one model reply | 4,096 | The reply stops at that length |
+| One tool call | 30 seconds | The model is told the call took too long |
+| The whole question | 180 seconds | **Vela ran out of time before answering. Try again, or ask a narrower question.** |
+| One tool result the model sees | 12,000 bytes | The result is cut and the model is told |
+| Tools offered | 24 | Further tools are not offered |
+| Records listed with the answer | 40 | Further records are left out |
 
-## Per question
+Each page you attach adds 2 model steps, 2 tool calls, 20,000 tokens and 60 seconds to these limits.
 
-| Limit | Value | When reached |
+## What goes with a question
+
+| Limit | Value |
+| --- | --- |
+| Question | 4,000 characters, the same for an edited question |
+| Pages you attach | 3 |
+| Earlier turns Vela reads word for word | The newest 10 that fit in 12,000 bytes of question and answer text; older turns are left out whole |
+| Summary of earlier turns | 8,000 bytes |
+| Turns kept word for word after a summary | The newest 4 when Vela summarizes on its own, the newest 2 when you choose **Summarize earlier turns** |
+
+A summary counts against your ask limits like a question, but it is not a run.
+
+## Ask limits
+
+| Setting in **Vela limits** | Default | Range |
 | --- | --- | --- |
-| Question at the Control Plane | 16,000 bytes, not empty | `VALIDATION_FAILED` with **Enter a question of at most 16000 bytes** |
-| Question in the Console prompt | 4,000 characters | The prompt accepts no more text |
-| Page context label | 512 bytes | `VALIDATION_FAILED` with **Page context is too long** |
-| Page context route | 2,048 bytes | `VALIDATION_FAILED` with **Page context is too long** |
-| Page context format | A label with no control characters, and a route that is a Console path starting with `/` | `VALIDATION_FAILED` with **Page context needs a label without control characters and a Console path that starts with /** |
-| Page context product | 64 bytes, a lowercase product key | `VALIDATION_FAILED` |
-| Page context record | Kind of 64 bytes in snake_case, ID of 128 letters, digits, `.`, `_`, `:` or `-`, label of 256 bytes | `VALIDATION_FAILED` |
-| Earlier turns in a request | 50 entries | `VALIDATION_FAILED` with **Send at most 50 earlier turns** |
-| One earlier turn | Question of 16,000 bytes, answer of 64,000 bytes | `VALIDATION_FAILED` with **An earlier turn is too long: each question may be at most 16000 bytes and each answer at most 64000 bytes** |
-| Earlier turns Vela reads | 10 turns and 12,000 bytes of question and answer text together | The oldest turns are dropped first, whole turns only |
+| **Vela asks in flight per person** | 2 | 1 to 16 |
+| **Vela asks per person per minute** | 20 | 1 to 600 |
+| **Vela asks per realm per minute** | 120 | 1 to 10,000 |
 
-## Admission
+Minutes are clock minutes. The counts hold across every Control Plane in the deployment. See [Model pools and admission](../concepts/model-pools-and-admission.md#the-ask-limits) and [Change Vela limits](../administration/change-ask-limits.md).
 
-| Setting | Default | Range | When reached |
-| --- | --- | --- | --- |
-| `vela.asks_in_flight_per_person` | 2 | 1 to 16 | `VELA_ASK_CONCURRENCY_LIMITED`, 429 |
-| `vela.asks_per_person_per_minute` | 20 | 1 to 600 | `VELA_ASK_RATE_LIMITED`, 429 |
-| `vela.asks_per_realm_per_minute` | 120 | 1 to 10,000 | `VELA_ASK_REALM_RATE_LIMITED`, 429 |
+## Conversations
 
-Minutes are clock minutes on the database's clock. The counts are kept in PostgreSQL and hold across every Control Plane process. A question in flight holds its slot until it ends; a slot left by a process that stopped expires after 240 seconds. Every 429 carries `Retry-After: 60`.
+| Limit | Value |
+| --- | --- |
+| Conversations per person in a realm | 500 |
+| Messages in one conversation | 1,500 |
+| Size of one conversation | 4 MB |
+| Title made from the first question | 72 characters |
 
 ## Run history
 
 | Limit | Value |
 | --- | --- |
-| Retention, setting `vela.run_retention_days` | 90 days by default, 7 to 3,650 |
-| Runs kept per realm | 50,000, newest kept |
-| Page size | 1 to 200, default 50. **Run history** and **Vela Audit** offer 25, 50 and 100. |
-| Search text | 200 characters, no control characters |
-
-## Conversations in the Console
-
-| Limit | Value |
-| --- | --- |
-| Conversations read back from browser storage | 500, each with at most 1,500 messages |
-| Conversation title from the first question | 72 characters |
-| Edited question | 4,000 characters |
-| Earlier turns sent with a question | The newest 10 answered turns on the versions in view that fit in 12,000 bytes of question and answer text, oldest first |
+| How long runs are kept, setting **Vela run history retention (days)** | 90 days by default, 7 to 3,650 |
+| Runs kept per realm | 50,000, the newest |
+| Search text | 200 characters |
 
 ## Atlas tools
 
@@ -73,16 +80,22 @@ Minutes are clock minutes on the database's clock. The counts are kept in Postgr
 | Linked alerts in a case summary | **Alerts per case summary**, 10 by default, 1 to 50 |
 | Open tasks in a case summary | 10, required and overdue first |
 | History entries in a case summary | 5, newest first |
-| Items per Atlas health section | 10, with the total |
-| Proposal rationale | 4,000 bytes |
-| Citations in a proposal | 50 |
-| Note in a proposal | 16,384 bytes |
-| Proposal lifetime | **Proposal lifetime (hours)**, 24 by default, 1 to 168 |
-| Reject reason | 2,000 bytes |
+| Items in each part of the health summary | 10, with the total |
+| Vela's reason for a proposal | 4,000 bytes |
+| Records cited in a proposal | 50 |
+| How long a proposal waits | **Proposal lifetime**, 24 hours by default, 1 to 168 |
+| A reason for rejecting | 2,000 characters |
 
-## Related
+## If something goes wrong
 
-* [How Vela answers](../concepts/how-vela-answers.md)
-* [Model pools and admission](../concepts/model-pools-and-admission.md)
-* [Change Vela ask limits and run retention](../administration/change-ask-limits.md)
-* [Error codes](error-codes.md)
+| You see | Why | What to do |
+| --- | --- | --- |
+| The question box accepts no more text | The question reached 4,000 characters | Shorten it, or attach a page instead of pasting its content |
+| You cannot attach another page | Three pages are attached | Remove one first |
+| A conversation cannot be saved | It reached 1,500 messages or 4 MB, or you have 500 conversations | Start a new chat, or delete conversations you no longer need |
+
+## Next steps
+
+- [How Vela answers](../concepts/how-vela-answers.md)
+- [Change Vela limits](../administration/change-ask-limits.md)
+- [Error codes](error-codes.md)

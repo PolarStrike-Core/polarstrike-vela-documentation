@@ -1,55 +1,65 @@
 ---
-description: "Change the realm's Atlas AI assistance policy to choose which Atlas tools Vela may call, whether it may stage case proposals, and their bounds."
-tags: [Vela, Atlas, Settings, Policies]
+description: "Choose which Atlas tools Vela may use in a realm, whether it may propose case changes, how long a proposal waits and how many alerts a case summary includes."
+tags: [Vela, Atlas, Settings]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Control what Vela may do in Atlas
 
-The Atlas **AI assistance** policy decides which Atlas tools Vela may call in a realm, whether it may stage case proposals, how long a proposal waits, and how many alerts a case summary includes. It is a versioned settings policy: a change is drafted, simulated, approved by a second person and published before it applies.
+The Atlas **AI assistance** settings decide what Vela may read and propose in Atlas for a realm. Like every Atlas settings policy, a change is drafted, simulated, approved by a second person and published before it applies.
 
-## Before you begin
+## The AI assistance settings
 
-* To draft and submit a change, you hold `settings:edit` and `settings:preview`. To approve and publish, a different person holds `settings:publish`. See [Permissions](../reference/permissions.md).
-* Atlas is installed in your deployment. See the [Atlas documentation](/docs/atlas).
-* You know which tools you want Vela to use. See [Atlas tools for Vela](vela-in-atlas.md).
+<figure><picture><source srcset="../.gitbook/assets/vela-ai-assistance-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-ai-assistance.webp" alt="The AI assistance settings in Atlas Settings with the Atlas tools Vela may call, whether it may stage case proposals, the proposal lifetime and the alerts per case summary"></picture><figcaption><p>AI assistance in Atlas Settings</p></figcaption></figure>
 
-## Policy fields
+In Atlas, open **Settings**. The page is **Atlas Settings**. Select **AI assistance**, described as **What Vela may read and propose**.
 
-| Field | Default | Allowed values | Effect |
-| --- | --- | --- | --- |
-| **Enabled Atlas tools** | All three | `atlas.incident_summary`, `atlas.platform_health_summary`, `atlas.propose_incident_change` | Vela is offered only the enabled tools. A disabled tool also refuses calls with `VELA_TOOL_DISABLED`. |
-| **Allow staged case proposals** | On | On or off | Off refuses new proposals with `VELA_PROPOSALS_DISABLED`. Pending proposals stay decidable until they expire. |
-| **Proposal lifetime (hours)** | 24 | 1 to 168 | How long a new proposal waits for a decision. Staged proposals keep their expiry. |
-| **Alerts per case summary** | 10 | 1 to 50 | How many linked alerts `atlas.incident_summary` includes in a case summary, most severe first |
+1. **Enabled Atlas tools** are the tools Vela is offered. The settings name them **Atlas.incident summary** (Summarize a case), **Atlas.platform health summary** (Summarize Atlas health) and **Atlas.propose incident change** (Propose a case change). A tool you turn off is no longer offered, and a call to it is refused.
+2. **Allow staged case proposals** lets Vela propose case changes. Turned off, Vela proposes nothing new; proposals already waiting can still be decided until they expire.
+3. **Proposal lifetime** is how many hours a new proposal waits for a decision, from 1 to 168. Proposals already waiting keep their own expiry.
+4. **Alerts per case summary** is how many linked alerts a case summary includes, most severe first, from 1 to 50.
 
-The policy is checked when you save:
+| Setting | Default |
+| --- | --- |
+| **Enabled Atlas tools** | All three |
+| **Allow staged case proposals** | On |
+| **Proposal lifetime** | 24 hours |
+| **Alerts per case summary** | 10 |
 
-* **Allow staged case proposals** on without `atlas.propose_incident_change` enabled is an error: **enable the propose tool, or turn proposals off**.
+A realm with no published version uses the defaults.
+
+## Change the settings
+
+1. Select **Start a draft**, enter the **Reason for this change**, and start the draft.
+2. Change the settings and save the draft.
+3. Select **Simulate**. The simulation lists what the change does, for example **Atlas tools Vela can no longer call**, or that Vela stops staging case proposals, with how many proposals are waiting.
+4. Select **Submit for approval**.
+5. Another person who may publish Atlas settings approves the version, then publishes it.
+
+The new settings apply to each question from the moment they are published. Two combinations are checked when you save:
+
+* Proposals allowed without **Propose a case change** among the enabled tools is refused: **enable the propose tool, or turn proposals off**.
 * No enabled tool is a warning: **Vela will have no Atlas tools**.
 
-## Change the policy
+## Who can do what
 
-1. In Atlas, open **Settings** in the **Data Management** navigation group. The page is **Atlas Settings**.
-2. Select **AI assistance** in the settings section list. Under **Status**, the page reads **Publishing needs approval by someone other than the drafter, a simulation of the exact values.**
-3. Select **Start a draft**, enter the **Reason for this change**, and select **Start draft**.
-4. Change the fields and select **Save draft** in the save bar.
-5. Select **Simulate**. The simulation lists what the change does, for example **Atlas tools Vela can no longer call** or **Vela stops staging case proposals; pending ones stay decidable until they expire**, with the count of pending proposals.
-6. Select **Submit for approval**.
-7. A person other than the author, holding `settings:publish`, opens the version and selects **Approve**.
-8. A holder of `settings:publish` selects **Publish**.
+| To | You need |
+| --- | --- |
+| Draft and submit a change | `settings:edit` (**Settings Policy Edit**) and `settings:preview` (**Settings Policy Preview**) |
+| Approve and publish it | `settings:publish` (**Settings Policy Publish**), held by someone other than the person who drafted it |
 
-{% hint style="info" %}
-The policy applies to each Vela run from the moment it is published. A realm with no published version uses the defaults.
-{% endhint %}
+## If something goes wrong
 
-{% hint style="success" %}
-Open the **History** tab of **AI assistance** to see the published version. Ask Vela a question that needs the tool you changed: a disabled tool is no longer offered, and the run's **Tools offered** count in **Run history** drops.
-{% endhint %}
+| You see | Why | What to do |
+| --- | --- | --- |
+| **enable the propose tool, or turn proposals off** | Proposals are allowed but the propose tool is off | Turn the tool on, or turn proposals off |
+| **Vela will have no Atlas tools** | Every tool is off | Turn on the tools Vela should use, or publish anyway to keep Vela out of Atlas |
+| **Start a draft** is disabled | You lack the permission to draft | Ask for `settings:edit` |
+| A change does not apply | The version was drafted or approved but not published | Publish it |
 
 ## Next steps
 
-* [Atlas tools for Vela](vela-in-atlas.md)
-* [Approve or reject a Vela proposal](decide-a-proposal.md)
-* [Review your Vela runs](../tasks/review-your-runs.md)
+- [Atlas tools for Vela](vela-in-atlas.md)
+- [Decide a case change Vela proposed](decide-a-proposal.md)
+- [Review your Vela runs](../tasks/review-your-runs.md)

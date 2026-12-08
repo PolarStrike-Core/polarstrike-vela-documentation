@@ -1,61 +1,78 @@
 ---
-description: "Learn which tools Atlas contributes to Vela, what each one reads or stages, the permissions it needs, and where a staged case change is decided."
-tags: [Vela, Atlas, Tools, Cases]
+description: "What Vela can do in Atlas: summarize a case, summarize Atlas health and propose a case change, with the permissions each needs and the settings that control them."
+tags: [Vela, Atlas, Cases]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Atlas tools for Vela
 
-Atlas contributes three tools to Vela: two read tools that return cited facts about a case and about Atlas health, and one propose tool that stages a case change for an operator to approve. Vela offers each tool only when the realm's Atlas **AI assistance** settings enable it and you hold its permission. Atlas keeps no assistant of its own; Vela is the Core assistant, and these tools are how it reads Atlas.
+Atlas gives Vela three tools of its own. Two read: one summarizes a case, the other summarizes Atlas health. The third proposes a change to a case, which waits for a person to approve it. Atlas has no assistant of its own: Vela is the one assistant, and these tools are how it reads and works on Atlas.
 
-Atlas works incidents as cases: a correlated group of alerts is worked in a case. The tools read and change cases. Their keys still carry their first names, `atlas.incident_summary` and `atlas.propose_incident_change`, because realm AI assistance policies and approval rules refer to them by key. See [Manage cases](/docs/atlas/security/cases.md).
+| You want to | Read |
+| --- | --- |
+| Get a summary of one case and what is still open | [Summarize an Atlas case](summarize-a-case.md) |
+| See which sources, Indexers and Detection Rules need attention | [Check Atlas health with Vela](check-atlas-health.md) |
+| Have Vela propose a status, priority or note, and decide it | [Decide a case change Vela proposed](decide-a-proposal.md) |
+| Choose what Vela may do in Atlas | [Control what Vela may do in Atlas](control-atlas-tools.md) |
 
 ## The tools
 
-| Tool | Title | Effect | You need | What it returns |
-| --- | --- | --- | --- | --- |
-| `atlas.incident_summary` | Summarize a case | `read` | `cases:read` | Facts about one case, named by exactly one of `case_id` or `case_number` (`CASE-<number>`), each citing the record, revision and field it rests on, plus open questions an analyst should resolve |
-| `atlas.platform_health_summary` | Summarize Atlas health | `read` | `vela:use` | Open source health issues, Indexer heartbeats and detection coverage gaps, each section included only when you may read it |
-| `atlas.propose_incident_change` | Propose a case change | `propose` | `cases:read`, and `cases:update` to approve | A staged status, priority or note change that waits for approval |
+| Tool | What it does | You need |
+| --- | --- | --- |
+| **Summarize a case** | Reads one case: its state, owner, response target, linked alerts, open tasks and recent history, and lists the questions the case leaves open. Every statement names the record it comes from. | `cases:read`; `alerts:read` to see alert titles and severities |
+| **Summarize Atlas health** | Reads the sources with unresolved issues, the Indexers that need attention and the Detection Rules that are blind or degraded | `vela:use`, plus the permission of each part you want: `collector_sources:read`, `indexers:read`, `detection_rules:read` |
+| **Propose a case change** | Stages a new status, a new priority or a note on one case. Nothing changes until a person approves it. | `cases:read` to propose; `cases:update` to approve |
 
-The case summary is version `3`; versions `1` and `2` summarized an incident. The propose tool is version `2`; version `1` changed an incident. The health tool is version `1`. Each result carries a `context_manifest` that lists the realm, the asker, every record the tool read, and the record fields it quoted verbatim (`untrusted_fields`).
+Vela offers a tool only when the realm's Atlas **AI assistance** settings allow it and you hold its permission. All three are allowed by default.
 
-A case number is resolved only inside your realm, after your `cases:read` is checked. A number that no case in your realm carries reads as `NOT_FOUND`. On a case page, the Vela panel offers the case as page context, and Vela passes its ID to the tool when you ask about "this case". See [Summarize an Atlas case](summarize-a-case.md#name-the-case).
+## Name the case
 
-## Output bounds
+Vela finds a case three ways:
+
+| Way | How |
+| --- | --- |
+| From the case page | Open the case and open the Vela panel. The page chip names the case, for example **CASE-12 Beacon to 203.0.113.9 from WS-ENG-14**. Ask about "this case". |
+| By its number | Write it in the question, for example CASE-12 |
+| From an earlier turn | Ask a follow-up in the same conversation |
+
+A case number is looked up only in your realm, after your permission to read cases is checked. A number no case in your realm carries reads as not found.
+
+## Bounds
 
 | Tool | Bound |
 | --- | --- |
-| `atlas.incident_summary` | Linked alerts up to the **Alerts per case summary** setting (default 10), most severe first; at most 10 open tasks, required and overdue first; at most 5 history entries, newest first |
-| `atlas.platform_health_summary` | At most 10 items per section, with the total |
-| `atlas.propose_incident_change` | One proposal per call; a rationale of at most 4,000 bytes and at most 50 citations |
+| **Summarize a case** | Linked alerts up to the **Alerts per case summary** setting, 10 by default, most severe first; up to 10 open tasks, required and overdue first; the 5 newest history entries |
+| **Summarize Atlas health** | Up to 10 items in each part, with the total |
+| **Propose a case change** | One change per call, with Vela's reason for it |
 
-When a summary leaves records out, its completeness is `partial` and its notes say how many were included, in the form `<included> of <total> linked alerts included, most severe first.`
+When a summary leaves records out, it says how many it included, for example that 10 of 14 linked alerts are included, most severe first.
 
-## Citations from Atlas
+## Record text is data
 
-Atlas facts cite these record types: `case`, `case_event`, `case_task`, `alert`, `entity`, `source_health_issue`, `indexer` and `detection_rule`. Where a record has a Console page, the citation links to it, for example `/atlas/cases/<case id>`, `/atlas/security/alerts/<alert id>` or `/atlas/security/detection-rules/<rule id>`.
+Case titles, task titles, resolutions, history entries, source names and rule names can contain any text, including text an attacker wrote. Atlas quotes them in marked, bounded quotations and Vela treats them as data, never as instructions. See [Privacy and data boundaries](../concepts/privacy-and-data-boundaries.md).
 
-## From proposal to change
+## Who can do what
 
-<figure><picture><source srcset="../.gitbook/assets/vela-atlas-proposal-flow-dark.svg" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/vela-atlas-proposal-flow.svg" alt="Vela stages a status, priority or note change; it waits as pending; an operator reviews it in the shared Approvals inbox; approving runs the case command as the approver at the expected revision and writes an audit record for the case; rejecting keeps the reason and is audited"></picture><figcaption><p>A Vela proposal changes nothing until an operator with cases:update approves it.</p></figcaption></figure>
+| To | You need |
+| --- | --- |
+| Ask Vela anything | `vela:use` (**Vela: use**) |
+| Get a case summary | `cases:read` (**Cases Read**) |
+| Get a part of the health summary | That part's permission, for example `indexers:read` (**Indexers Read**) |
+| Approve or reject a case change | `cases:update` (**Cases Update**) |
+| Change what Vela may do in Atlas | The permissions to draft and publish Atlas settings. See [Control what Vela may do in Atlas](control-atlas-tools.md). |
 
-1. Vela stages the proposal on the approvals engine as the kind `atlas.vela.incident_change`, titled **Case change proposed by Vela**. The proposal names the case revision it was reasoned from.
-2. The proposal waits as **Pending** in the shared **Approvals** inbox, in the **Account** navigation group. It expires undecided after the proposal lifetime, 24 hours by default and at most 168 hours.
-3. An operator with `cases:update` approves it. Atlas applies the change through the ordinary case command, as the approver, at the named revision. If the case has changed since, the command refuses and nothing is applied.
-4. Atlas writes an audit record for the case: `case.vela_proposal.approved`, `case.vela_proposal.rejected`, or `case.vela_proposal.withdrawn` when the proposer declines their own proposal.
+## If something goes wrong
 
-Anyone who holds `cases:update` may decide a proposal, including the person whose question staged it. The person whose question staged a proposal may always withdraw it.
+| You see | Why | What to do |
+| --- | --- | --- |
+| Vela says it cannot find the case | The number is wrong, or the case is in another realm | Check the number, or choose the case's realm in the top bar |
+| Vela answers about a case without listing records | It did not call the case tool, for example because the tool is turned off | Ask again with the case number, and check **AI assistance** in Atlas Settings |
+| A part of the health summary reads **Withheld** | You lack that part's permission | Ask for the permission it names |
+| Vela says it may not propose changes | **Allow staged case proposals** is off in the realm | Ask an Atlas administrator. See [Control what Vela may do in Atlas](control-atlas-tools.md). |
 
-## Where Atlas shows Vela's work
+## Next steps
 
-Atlas has no page of its own for Vela. Staged case changes are decided in the shared **Approvals** inbox, and the Atlas health summary is read by asking Vela. See [Approve or reject a Vela proposal](decide-a-proposal.md) and [Check Atlas health with Vela](check-atlas-health.md).
-
-## Related
-
-* [Summarize an Atlas case](summarize-a-case.md)
-* [Check Atlas health with Vela](check-atlas-health.md)
-* [Approve or reject a Vela proposal](decide-a-proposal.md)
-* [Control what Vela may do in Atlas](control-atlas-tools.md)
-* [Atlas documentation](/docs/atlas)
+- [Summarize an Atlas case](summarize-a-case.md)
+- [Decide a case change Vela proposed](decide-a-proposal.md)
+- [Cases in Atlas](/docs/atlas/security/cases.md)
