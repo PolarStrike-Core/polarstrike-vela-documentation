@@ -2,12 +2,12 @@
 description: "What Vela is, where you open it in the Console, what it can do for you, and where to start reading."
 tags: [Vela, Overview]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Vela
 
-Vela is the assistant built into the PolarStrike Console. Ask it a question in plain words from any page: it reads what you may read in the product, answers with the records behind its answer, opens pages for you and prepares changes that you approve before anything happens.
+Vela is the assistant built into the PolarStrike Security Platform. Ask it a question in plain words from any page: it reads what you may read in the product, answers with the records behind its answer, opens pages for you and prepares changes that you approve before anything happens.
 
 | You want to | Read |
 | --- | --- |

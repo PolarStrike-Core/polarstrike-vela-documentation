@@ -2,7 +2,7 @@
 description: "Choose which people may ask Vela, manage its model pool, change its limits and audit its runs, and grant those permissions through roles."
 tags: [Vela, Permissions, Roles, Administration]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-08"
 ---
 
 # Give people access to Vela
@@ -38,13 +38,10 @@ Everyone can read their own runs without any of these.
 
 | Role | Vela: use | Smart LLM pools: read | Smart LLM pools: manage | Vela: read run history |
 | --- | --- | --- | --- | --- |
-| **Super Admin** | Yes | Yes | Yes | Yes |
-| **Realm Owner** | Yes | Yes | Yes | Yes |
-| **System Administrator** | Yes | Yes | Yes | No |
-| **Security Administrator** | Yes | Yes | No | No |
-| **Security Analyst** | Yes | No | No | No |
-| **Node Operator** | No | Yes | No | No |
-| **Auditor** | No | Yes | No | Yes |
+| **Platform administrator** | Yes | Yes | Yes | Yes |
+| **Realm administrator** | Yes | Yes | Yes | Yes |
+| **Security engineer** | Yes | Yes | No | No |
+| **Security analyst** | Yes | No | No | No |
 
 ## Grant access
 

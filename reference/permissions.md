@@ -2,7 +2,7 @@
 description: "Every permission Vela uses or checks, with its label on the Permissions page, what it allows, and the built-in roles that hold it."
 tags: [Vela, Reference, Permissions]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-08"
 ---
 
 # Permissions
@@ -41,13 +41,10 @@ Any other action Vela reads or stages needs the same permission it needs in the 
 
 | Role | Vela: use | Smart LLM pools: read | Smart LLM pools: manage | Vela: read run history |
 | --- | --- | --- | --- | --- |
-| **Super Admin** | Yes | Yes | Yes | Yes |
-| **Realm Owner** | Yes | Yes | Yes | Yes |
-| **System Administrator** | Yes | Yes | Yes | No |
-| **Security Administrator** | Yes | Yes | No | No |
-| **Security Analyst** | Yes | No | No | No |
-| **Node Operator** | No | Yes | No | No |
-| **Auditor** | No | Yes | No | Yes |
+| **Platform administrator** | Yes | Yes | Yes | Yes |
+| **Realm administrator** | Yes | Yes | Yes | Yes |
+| **Security engineer** | Yes | Yes | No | No |
+| **Security analyst** | Yes | No | No | No |
 
 ## If something goes wrong
 
