@@ -1,6 +1,7 @@
 # How this space is presented on the documentation home. Staff reads it on every import.
 description: "Ask the assistant that lives in the Console for help, and let it carry out work for you anywhere in the product."
 tagline: "The assistant inside your Console"
-group: "The platform"
-order: 3
-accent: compass
+group: "Shared documentation"
+order: 1
+platform: ""
+layer: "shared"
